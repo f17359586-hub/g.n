@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>بارکد | حسابداری خرید</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b12;--panel:#12141f;--in:#0c0e17;--line:#242638;--ink:#e9eaf5;--mut:#8b8ea8;--g:#a78bfa;--rd:#ff6b6b;--ok:#4ade80;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}html,body{max-width:100%;overflow-x:hidden}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 1rem/1.7 Vazirmatn,Tahoma,sans-serif;background:radial-gradient(900px 500px at 85% -10%,#a78bfa22,transparent),var(--bg)}
+.top{padding:14px 24px;border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between}.top h1{margin:0;font-size:1.3rem;font-weight:800}
+.hs{display:flex;flex-wrap:wrap;gap:8px}.hs div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:2px 12px;font-size:.8rem;color:var(--mut)}.hs b{color:var(--g);font-size:1rem;margin-inline-start:6px}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 16px;font:600 .95rem Vazirmatn,Tahoma,sans-serif;cursor:pointer}.btn:hover{border-color:var(--g)}.btn.p{background:var(--g);color:#120b2b;border-color:var(--g)}.btn.d{color:var(--rd)}.btn.big{padding:12px 24px;font-size:1.05rem}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:14px 24px 10px;position:sticky;top:0;z-index:5;background:#0a0b12ee;backdrop-filter:blur(8px)}
+.wrap{padding:6px 24px 50px;display:grid;gap:14px;max-width:1100px;margin:auto;grid-template-columns:minmax(0,1fr)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;min-width:0}.box h2{margin:0 0 10px;font-size:1.05rem}
+.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin:8px 0}.mut{color:var(--mut)}.sp{display:flex;justify-content:space-between;gap:8px}
+.fg{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:10px 0}label{display:grid;gap:4px;font-size:.88rem;color:var(--mut)}
+input,select{font:1rem Vazirmatn,Tahoma,sans-serif;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%}
+.req::after{content:" *";color:var(--rd)}.dtr{display:flex;gap:6px}
+.subm{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .btn{padding:3px 12px;font-size:.85rem}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}.stat{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:8px 14px;color:var(--mut);font-size:.85rem}.stat b{display:block;font-size:1.25rem;color:var(--g)}
+.chg{font-size:.82rem;color:var(--mut);display:block}.chg.up{color:var(--rd)}.chg.dn{color:var(--ok)}
+.tw{overflow-x:auto}.bt{width:100%;border-collapse:collapse;min-width:460px}.bt th,.bt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.bt th{color:var(--mut);font-weight:500;font-size:.85rem}
+.bars{display:flex;align-items:flex-end;gap:3px;height:130px}.bars i{flex:1;background:var(--g);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}
+.cbar{height:8px;border-radius:6px;background:var(--in);overflow:hidden}.cbar i{display:block;height:100%;background:var(--g)}
+.tag{font-size:.75rem;padding:1px 10px;border-radius:99px;background:#1e2a24;color:var(--ok)}.tag.n{background:#471c1c;color:var(--rd)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--panel);border:1px solid var(--g);padding:12px 20px;border-radius:14px;z-index:99;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:var(--rd)}
+@media(max-width:560px){.top,.tabs{padding-inline:12px}.wrap{padding-inline:12px}.bt th,.bt td{padding:7px 5px;font-size:.85rem}}
+</style>
+<style>#exp,label:has(>#imp){display:none!important}</style><script>(function(){const st=document.createElement('style');function go(){let t;try{t=JSON.parse(localStorage.getItem('ui_theme'))}catch(e){}if(!t)return;
+const v=Object.entries(t.v).map(([k,x])=>`--${k}:${x}!important`).join(';');
+st.textContent=`:root{${v};color-scheme:${t.dark?'dark':'light'}!important}body,button,input,select,textarea{font-family:${t.font},Tahoma,sans-serif!important}
+[hidden]{display:none!important}
+.top h1,.top nav,[data-ct="menu"],[data-tab="set"],body[data-r="#cafeset"] .tabs,body[data-r="#set"] .tabs,.box:has(#exp),.box:has(#imp),.box:has([data-c="name"]){display:none!important}
+.top{background:none!important;border:0!important;position:static!important;backdrop-filter:none!important}
+:root{--card:var(--panel);--bd:var(--line);--tx:var(--ink);--mu:var(--mut)}
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--g) 14%,transparent),transparent),var(--bg)!important;color:var(--ink)!important}
+aside{background:var(--panel)!important}nav button.on{background:color-mix(in srgb,var(--g) 20%,transparent)!important;color:var(--ink)!important}
+button.b,input,select,textarea{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}select option{background:var(--bg)}
+.go,.btn.p,.subt .on{background:var(--g)!important;color:var(--gt)!important}
+.card,.box,.stat,.md{background:var(--panel)!important;border:1px solid var(--line)!important}
+.subt{position:absolute;top:0;right:0;left:0;height:58px;display:flex;gap:8px;align-items:center;padding:0 24px;border-bottom:1px solid var(--line)}.subt:empty{display:none}.subt:not(:empty)~.pane{top:58px;height:calc(100% - 58px)}
+.tabs{background:var(--bg)!important;gap:8px}.btn,.b{border-radius:12px!important;transition:border-color .15s,transform .15s}.btn:hover,.b:hover{border-color:var(--g);transform:translateY(-1px)}.btn.p{color:var(--gt)!important}
+.card,.box,.stat{border-radius:16px!important}input,select,textarea{border-radius:10px!important}`;document.documentElement.appendChild(st)}
+addEventListener('DOMContentLoaded',go);addEventListener('storage',go);window.__skin=go})()</script></head>
+<body>
+<header class="top"><h1>🧾 بارکد · حسابداری خرید</h1><div class="hs" id="hs"></div></header>
+<main id="app"></main>
+<script>
+(async () => {
+
+const LS = 'barcode_buy_v1', $ = s => document.querySelector(s);
+function fa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+const money = n => fa(Math.round(n).toLocaleString('en-US').replace(/,/g, '٬'));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const today = () => new Date().toLocaleDateString('en-CA');
+function jal(t) {                                           // تبدیل میلادی به شمسی → [سال، ماه، روز]
+  const d = new Date(t), gy = d.getFullYear(), gm = d.getMonth() + 1, gd = d.getDate(), g = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334], gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g[gm - 1];
+  let jy = -1595 + 33 * Math.floor(days / 12053); days %= 12053; jy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  return days < 186 ? [jy, 1 + Math.floor(days / 31), 1 + days % 31] : [jy, 7 + Math.floor((days - 186) / 30), 1 + (days - 186) % 30];
+}
+const MON = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+function j2g(jy, jm, jd) {
+  jy -= 979; jm -= 1; jd -= 1; let n = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor((jy % 33 + 3) / 4); for (let i = 0; i < jm; i++) n += i < 6 ? 31 : 30; n += jd; let g = n + 79, gy = 1600 + 400 * Math.floor(g / 146097), leap = true; g %= 146097;
+  if (g >= 36525) { g--; gy += 100 * Math.floor(g / 36524); g %= 36524; if (g >= 365) g++; else leap = false; } gy += 4 * Math.floor(g / 1461); g %= 1461; if (g >= 366) { leap = false; g--; gy += Math.floor(g / 365); g %= 365; }
+  const md = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; let gm = 0; while (g >= md[gm]) g -= md[gm++]; return [gy, gm + 1, g + 1];
+}
+const iso = a => a[0] + '-' + String(a[1]).padStart(2, '0') + '-' + String(a[2]).padStart(2, '0');
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-CA'); };
+const jd2 = d => jal(new Date(d + 'T12:00:00').getTime()), jtxt = d => { const [y, m, dd] = jd2(d); return fa(dd) + ' ' + MON[m - 1] + ' ' + fa(y); };
+
+function range(k, F = today(), T = today()) {
+  const td = today(), [jy, jm] = jd2(td), mR = (y, m) => [iso(j2g(y, m, 1)), addDays(iso(j2g(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1)), -1)];
+  if (k === 'today') return [td, td, addDays(td, -1), addDays(td, -1)]; if (k === 'yest') { const y = addDays(td, -1); return [y, y, addDays(y, -1), addDays(y, -1)]; }
+  if (k === 'week' || k === 'pweek') { let st = addDays(td, -((new Date(td + 'T12:00:00').getDay() + 1) % 7)); if (k === 'pweek') st = addDays(st, -7); return [st, addDays(st, 6), addDays(st, -7), addDays(st, -1)]; }
+  if (k === 'month' || k === 'pmonth') { let y = jy, m = jm; if (k === 'pmonth') { m--; if (!m) { m = 12; y--; } } let py = y, pm = m - 1; if (!pm) { pm = 12; py--; } return [...mR(y, m), ...mR(py, pm)]; }
+  if (k === 'year' || k === 'pyear') { const y = k === 'year' ? jy : jy - 1; return [iso(j2g(y, 1, 1)), addDays(iso(j2g(y + 1, 1, 1)), -1), iso(j2g(y - 1, 1, 1)), addDays(iso(j2g(y, 1, 1)), -1)]; }
+  const f = F <= T ? F : T, t = F <= T ? T : F, n = Math.round((new Date(t) - new Date(f)) / 864e5) + 1; return [f, t, addDays(f, -n), addDays(f, -1)];
+}
+const RG = [['today', 'امروز'], ['yest', 'دیروز'], ['week', 'این هفته'], ['pweek', 'هفته قبل'], ['month', 'این ماه'], ['pmonth', 'ماه قبل'], ['year', 'امسال'], ['pyear', 'پارسال'], ['custom', 'بازه دلخواه']];
+const pct = (a, b) => b ? Math.round((a - b) / b * 100) : (a ? null : 0);
+const chg = (a, b) => { const p = pct(a, b); return p === null ? '<span class="chg up">جدید</span>' : !p ? '<span class="chg">—</span>' : `<span class="chg ${p > 0 ? 'up' : 'dn'}">${p > 0 ? '▲' : '▼'} ${fa(Math.abs(p))}٪</span>`; };
+const agg = list => { const m = {}; list.forEach(l => { const k = l.name + '|' + l.unit, o = m[k] || (m[k] = { name: l.name, unit: l.unit, cat: l.cat, q: 0, tot: 0 }); o.q += l.q; o.tot += l.total; }); return m; };
+const dIn = (p, d) => { const [y, m, dd] = jd2(d); return `<span class="dtr"><input id="${p}y" type="text" inputmode="decimal" value="${y}" style="width:78px"><input id="${p}m" type="text" inputmode="decimal" min="1" max="12" value="${m}" style="width:60px"><input id="${p}d" type="text" inputmode="decimal" min="1" max="31" value="${dd}" style="width:60px"></span>`; };
+const rdD = p => iso(j2g(+$('#' + p + 'y').value || 1405, Math.min(12, Math.max(1, +$('#' + p + 'm').value || 1)), Math.min(31, Math.max(1, +$('#' + p + 'd').value || 1))));
+const fnum = n => fa((Math.round(n * 100) / 100).toString());
+
+function pagerHtml(pg, n, per, key) { const pages = Math.ceil(n / per); return pages <= 1 ? '' : `<div class="row" style="justify-content:center"><button class="btn" data-${key}="${Math.max(0, pg - 1)}">‹ قبلی</button><span class="mut">صفحه ${fa(pg + 1)} از ${fa(pages)}</span><button class="btn" data-${key}="${Math.min(pages - 1, pg + 1)}">بعدی ›</button></div>`; }
+function toast(m, bad) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); } t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(t._h); t._h = setTimeout(() => { t.className = ''; }, 2400); }
+document.addEventListener('input', e => { const t = e.target; if (t.matches && t.matches('[inputmode=decimal],[inputmode=numeric]')) { const v = t.value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[٬،,]/g, ''); if (v !== t.value) t.value = v; } }, true);   // ارقام فارسی/عربی خودکار به انگلیسی
+
+const DEFP = () => ({ cats: ['مواد مصرفی', 'تجهیزات و قطعات', 'تأسیسات و تعمیرات', 'سایر'], log: [],
+  items: [] });
+const DB = await new Promise((ok, no) => { const r = indexedDB.open('billiard_timer_db', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const stored = await new Promise((ok, no) => { const q = DB.transaction('kv').objectStore('kv').get('bar'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+let P = (() => { try { const j = JSON.parse(stored || localStorage.getItem(LS)); if (j && j.log) return j; } catch (e) {} return DEFP(); })();
+const save = () => { const fail = () => toast('ذخیره‌سازی انجام نشد! فضای دیسک را بررسی کنید.', 1); try { const tx = DB.transaction('kv', 'readwrite'); tx.objectStore('kv').put(JSON.stringify(P), 'bar'); tx.oncomplete = () => localStorage.removeItem(LS); tx.onerror = tx.onabort = fail; } catch (e) { fail(); } };
+if (!stored && localStorage.getItem(LS)) save();
+const V = { tab: 'add', rg: 'month', from: today(), to: today(), pg: 0, dr: null };
+const paid = l => l.paid !== false, sum = (a, f = l => l.total) => a.reduce((x, l) => x + f(l), 0), TABS = [['add', '➕ ثبت خرید'], ['rep', '📈 گزارش'], ['debt', '💳 بدهی‌ها'], ['stk', '📦 موجودی و فهرست خرید'], ['set', '⚙ تنظیمات']];
+const opts = (a, v) => a.map(c => `<option ${c === v ? 'selected' : ''}>${esc(c)}</option>`).join('');
+function render() {
+  const [a, b, pa, pb] = range('month'), td = today(), m = sum(P.log.filter(l => l.d >= a && l.d <= b)), pm = sum(P.log.filter(l => l.d >= pa && l.d <= pb)), debt = sum(P.log.filter(l => !paid(l)));
+  $('#hs').innerHTML = `<div>امروز<b>${money(sum(P.log.filter(l => l.d === td)))}</b></div><div>این ماه<b>${money(m)}</b>${chg(m, pm)}</div><div>بدهی به فروشندگان<b style="color:${debt ? 'var(--rd)' : 'var(--ok)'}">${money(debt)}</b></div>`;
+  $('#app').innerHTML = `<div class="tabs">${TABS.map(([k, n]) => `<button class="btn ${V.tab === k ? 'p' : ''}" data-tab="${k}">${n}</button>`).join('')}</div><div class="wrap">${({ add: tAdd, rep: tRep, debt: tDebt, stk: tStk, set: tSet })[V.tab]()}</div>`;
+}
+const rowL = (l, act) => `<tr><td>${jtxt(l.d)}</td><td>${esc(l.name)}</td><td>${fnum(l.q)} ${esc(l.unit)}</td><td><b>${money(l.total)}</b></td><td>${esc(l.seller || '—')}</td><td><span class="tag ${paid(l) ? '' : 'n'}">${paid(l) ? 'پرداخت شد' : 'نسیه'}</span></td>${act ? `<td><button class="btn" data-ed="${l.t}">ویرایش</button> <button class="btn" data-rp="${l.t}">تکرار</button> <button class="btn d" data-del="${l.t}">حذف</button></td>` : ''}</tr>`;
+const HD = '<th>تاریخ</th><th>کالا</th><th>مقدار</th><th>جمع</th><th>فروشنده</th><th>وضعیت</th>';
+function tAdd() {
+  const d = V.dr || {}, srt = [...P.log].sort((a, b) => b.t - a.t), sl = [...new Set(P.log.map(l => l.seller).filter(Boolean))], fq = [...new Set(srt.map(l => l.name))].slice(0, 8), ix = P.items.findIndex(x => x.name === d.name);
+  return `<div class="box"><h2>${d.edit ? '✎ ویرایش خرید' : 'ثبت خرید جدید'}</h2>
+  ${!d.edit && fq.length ? `<p class="mut">خرید سریع (آخرین خرید همان کالا را تکرار می‌کند):</p><div class="chips">${fq.map(n => `<button class="btn" data-rp="${srt.find(l => l.name === n).t}">${esc(n)}</button>`).join('')}</div>` : ''}
+  <div class="fg"><label class="req">کالا<select id="bi"><option value="-1">＋ کالای جدید…</option>${P.items.map((x, i) => `<option value="${i}" ${i === ix ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></label>
+  <label id="pnl" ${ix >= 0 ? 'hidden' : ''}>نام کالای جدید<input id="pn" value="${esc(ix < 0 ? d.name || '' : '')}"></label>
+  <label class="req">مقدار<input id="bq" inputmode="decimal" value="${d.q || ''}"></label><label>واحد<input id="bu" value="${esc(d.unit || '')}" placeholder="عدد"></label>
+  <label>قیمت واحد (تومان)<input id="bp" inputmode="decimal" value="${d.price || ''}"></label><label>جمع کل (تومان) — یا مستقیم بنویسید<input id="bt" inputmode="decimal" value="${d.total || ''}"></label>
+  <label>فروشنده<input id="bs" list="sl" value="${esc(d.seller || '')}"><datalist id="sl">${sl.map(x => `<option>${esc(x)}</option>`).join('')}</datalist></label>
+  <label>وضعیت پرداخت<select id="bpd"><option value="1">پرداخت شد</option><option value="0" ${d.paid === false ? 'selected' : ''}>نسیه (پرداخت نشده)</option></select></label>
+  <label>دسته<select id="bc">${opts(P.cats, d.cat)}</select></label><label>تاریخ خرید${dIn('b', d.d || today())}</label><label>توضیح<input id="bn" value="${esc(d.note || '')}"></label></div>
+  <div class="subm"><b id="bsum" style="color:var(--g)">جمع: ${money(d.total || 0)} تومان</b><span>${d.edit ? '<button class="btn" data-cancel>انصراف</button> ' : ''}<button class="btn p big" id="badd">✓ ${d.edit ? 'ذخیره تغییرات' : 'ثبت خرید'}</button></span></div></div>
+  <div class="box"><h2>آخرین خریدها</h2>${srt.length ? `<div class="tw"><table class="bt"><tr>${HD}<th></th></tr>${srt.slice(0, 12).map(l => rowL(l, 1)).join('')}</table></div>` : '<p class="mut">هنوز خریدی ثبت نشده است.</p>'}</div>`;
+}
+function tRep() {
+  const [a, b, pa, pb] = range(V.rg, V.from, V.to), L = P.log.filter(l => l.d >= a && l.d <= b), Q = P.log.filter(l => l.d >= pa && l.d <= pb), tot = sum(L), pt = sum(Q), days = Math.round((new Date(b) - new Date(a)) / 864e5) + 1, bk = {};
+  L.forEach(l => { const j = jd2(l.d), k = days > 62 ? j[0] * 100 + j[1] : l.d; bk[k] = (bk[k] || 0) + l.total; });
+  const ks = Object.keys(bk).sort(), mx = Math.max(1, ...ks.map(k => bk[k])), grp = f => { const o = {}; L.forEach(l => { const k = f(l) || '—'; o[k] = (o[k] || 0) + l.total; }); return Object.entries(o).sort((x, y) => y[1] - x[1]); };
+  const bars = e => e.length ? e.map(([c, v]) => `<div style="margin:8px 0"><div class="sp"><span>${esc(c)}</span><b>${money(v)} · ${fa(Math.round(v / tot * 100))}٪</b></div><div class="cbar"><i style="width:${v / tot * 100}%"></i></div></div>`).join('') : '<p class="mut">در این بازه خریدی نیست.</p>';
+  const A = agg(L), AP = agg(Q), top = Object.entries(A).sort((x, y) => y[1].tot - x[1].tot).slice(0, 10), per = 15, pg = Math.min(V.pg, Math.max(0, Math.ceil(L.length / per) - 1)), rows = [...L].sort((x, y) => y.d.localeCompare(x.d) || y.t - x.t).slice(pg * per, pg * per + per);
+  V.cur = L;
+  return `<div class="box"><div class="row">${RG.map(([k, n]) => `<button class="btn ${V.rg === k ? 'p' : ''}" data-rg="${k}">${n}</button>`).join('')}</div>${V.rg === 'custom' ? `<div class="row"><label>از${dIn('f', V.from)}</label><label>تا${dIn('t', V.to)}</label><button class="btn p" id="bapply">نمایش</button></div>` : ''}<p class="mut">بازه: ${jtxt(a)} تا ${jtxt(b)} · مقایسه با ${jtxt(pa)} تا ${jtxt(pb)}</p></div>
+  <div class="stats"><div class="stat">مجموع خرید<b>${money(tot)} تومان</b>${chg(tot, pt)}</div><div class="stat">تعداد ثبت‌ها<b>${fa(L.length)}</b>${chg(L.length, Q.length)}</div><div class="stat">میانگین روزانه<b>${money(tot / days)} تومان</b></div><div class="stat">پرداخت‌نشده (نسیه)<b style="color:${sum(L.filter(l => !paid(l))) ? 'var(--rd)' : 'var(--ok)'}">${money(sum(L.filter(l => !paid(l))))} تومان</b></div></div>
+  ${ks.length ? `<div class="box"><h2>روند خرید</h2><div class="bars">${ks.map(k => `<i title="${days > 62 ? MON[k % 100 - 1] : jtxt(k)}: ${money(bk[k])}" style="height:${bk[k] / mx * 100}%"></i>`).join('')}</div></div>` : ''}
+  <div class="box"><h2>به تفکیک دسته</h2>${bars(grp(l => l.cat))}</div><div class="box"><h2>به تفکیک فروشنده</h2>${bars(grp(l => l.seller))}</div>
+  <div class="box"><h2>پرخرج‌ترین کالاها (مقایسه با دوره قبل)</h2>${top.length ? `<div class="tw"><table class="bt"><tr><th>کالا</th><th>مقدار</th><th>جمع</th><th>تغییر</th></tr>${top.map(([k, o]) => `<tr><td>${esc(o.name)}</td><td>${fnum(o.q)} ${esc(o.unit)}</td><td><b>${money(o.tot)}</b></td><td>${chg(o.tot, AP[k] ? AP[k].tot : 0)}</td></tr>`).join('')}</table></div>` : '<p class="mut">—</p>'}</div>
+  <div class="box"><h2>جزئیات خریدها (${fa(L.length)})</h2>${rows.length ? `<div class="tw"><table class="bt"><tr>${HD}</tr>${rows.map(l => rowL(l)).join('')}</table></div>${pagerHtml(pg, L.length, per, 'pg')}` : '<p class="mut">—</p>'}<div class="row"><button class="btn" id="bcsv">⬇ دانلود اکسل (CSV)</button></div></div>`;
+}
+function tDebt() {
+  const U = P.log.filter(l => !paid(l)), G = {}; U.forEach(l => (G[l.seller || 'بدون نام'] = G[l.seller || 'بدون نام'] || []).push(l));
+  return `<div class="stats"><div class="stat">جمع بدهی<b style="color:${U.length ? 'var(--rd)' : 'var(--ok)'}">${money(sum(U))} تومان</b></div><div class="stat">تعداد فاکتور باز<b>${fa(U.length)}</b></div></div>` + (Object.entries(G).map(([s, a]) => `<div class="box"><div class="sp"><h2>${esc(s)} · ${money(sum(a))} تومان</h2><button class="btn p" data-payall="${esc(s)}">تسویه همه</button></div><div class="tw"><table class="bt"><tr><th>تاریخ</th><th>کالا</th><th>مبلغ</th><th></th></tr>${a.sort((x, y) => x.d.localeCompare(y.d)).map(l => `<tr><td>${jtxt(l.d)}</td><td>${esc(l.name)}</td><td><b>${money(l.total)}</b></td><td><button class="btn" data-pay="${l.t}">✓ تسویه شد</button></td></tr>`).join('')}</table></div></div>`).join('') || '<div class="box"><p class="mut">بدهی بازی وجود ندارد. خریدهایی که «نسیه» ثبت کنید اینجا می‌آیند.</p></div>');
+}
+const stk = () => P.items.map((it, i) => { const c = it.cnt || { q: 0, t: 0 }, ls = P.log.filter(l => l.name === it.name), ln = [...ls].sort((x, y) => y.t - x.t)[0]; return { i, it, left: c.q + sum(ls.filter(l => l.t > c.t), l => l.q), last: ln ? ln.total / (ln.q || 1) : it.price || 0 }; });
+const need = r => Math.max(r.it.min * 2 - r.left, r.it.min), lowOf = () => stk().filter(r => r.it.min > 0 && r.left <= r.it.min);
+function tStk() {
+  const R = stk(), low = lowOf();
+  return `<div class="stats"><div class="stat">کالاهای رو به اتمام<b style="color:${low.length ? 'var(--rd)' : 'var(--ok)'}">${fa(low.length)}</b></div><div class="stat">برآورد هزینه خرید بعدی<b>${money(sum(low, r => need(r) * r.last))} تومان</b></div></div>
+  <div class="box"><h2>موجودی کالاها</h2><p class="mut">موجودی = آخرین «شمارش واقعی» + خریدهای بعد از آن. هر چند وقت یک‌بار موجودی انبار را بشمارید و بنویسید تا دقیق بماند. با نوشتن «حداقل»، هشدار و فهرست خرید خودکار ساخته می‌شود.</p><div class="tw"><table class="bt"><tr><th>کالا</th><th>موجودی</th><th>حداقل</th><th>شمارش واقعی</th><th>آخرین قیمت</th></tr>${R.map(r => `<tr><td>${esc(r.it.name)}</td><td><b style="color:${r.it.min > 0 && r.left <= r.it.min ? 'var(--rd)' : 'inherit'}">${fnum(r.left)} ${esc(r.it.unit)}</b></td><td><input style="width:80px" data-smin="${r.i}" inputmode="decimal" value="${r.it.min || ''}"></td><td><input style="width:80px" data-scnt="${r.i}" inputmode="decimal" placeholder="—"></td><td>${money(r.last)}</td></tr>`).join('')}</table></div></div>
+  <div class="box"><h2>🛒 فهرست خرید پیشنهادی</h2>${low.length ? `<div class="tw"><table class="bt">${low.map(r => `<tr><td>${esc(r.it.name)}</td><td>${fnum(need(r))} ${esc(r.it.unit)}</td><td>${money(need(r) * r.last)}</td></tr>`).join('')}</table></div><div class="row"><button class="btn p" id="scopy">⧉ کپی فهرست</button></div>` : '<p class="mut">همه کالاهای دارای حداقل، بالاتر از حد هشدار هستند.</p>'}</div>`;
+}
+function tSet() {
+  return `<div class="box"><h2>دسته‌های خرید</h2>${P.cats.map((c, i) => `<div class="row"><input data-bcat="${i}" value="${esc(c)}" style="max-width:320px"><button class="btn d" data-bcd="${i}">حذف</button></div>`).join('')}<button class="btn" id="bcadd">＋ دسته جدید</button></div>
+  <div class="box"><h2>فهرست کالاها</h2><p class="mut">با انتخاب کالا هنگام ثبت خرید، واحد، دسته و قیمت خودکار پر می‌شود.</p>${P.items.map((x, i) => `<div class="row"><input data-bf="name" data-i="${i}" value="${esc(x.name)}" placeholder="نام" style="width:150px"><input data-bf="unit" data-i="${i}" value="${esc(x.unit)}" style="width:80px"><select data-bf="cat" data-i="${i}" style="width:170px">${opts(P.cats, x.cat)}</select><input data-bf="price" data-i="${i}" inputmode="decimal" value="${x.price || ''}" placeholder="قیمت" style="width:120px"><button class="btn d" data-bid="${i}">حذف</button></div>`).join('')}<button class="btn" id="biadd">＋ کالای جدید</button></div>
+  <div class="box"><h2>اطلاعات</h2><p class="mut">اطلاعات خودکار داخل برنامه ذخیره می‌شود.</p><div class="row"><button class="btn p" id="exp">⬇ دانلود پشتیبان</button><label class="btn">⬆ بازیابی از فایل پشتیبان<input id="imp" type="file" accept=".json" hidden></label><button class="btn d" id="clr">پاک کردن همه خریدها</button></div></div>`;
+}
+const AP_ = document.getElementById('app');
+AP_.addEventListener('click', e => {
+  const t = e.target, d = t.dataset; let r = 1;
+  if (d.tab) { V.tab = d.tab; V.dr = null; V.pg = 0; }
+  else if (d.rg) { V.rg = d.rg; V.pg = 0; } else if (d.pg) V.pg = +d.pg;
+  else if (t.id === 'bapply') { V.from = rdD('f'); V.to = rdD('t'); V.pg = 0; }
+  else if (d.del) { if (!confirm('این خرید حذف شود؟')) return; P.log = P.log.filter(l => l.t !== +d.del); save(); }
+  else if (d.ed || d.rp) { const l = P.log.find(x => x.t === +(d.ed || d.rp)); V.dr = { ...l, d: d.ed ? l.d : today(), edit: d.ed ? l.t : 0 }; V.tab = 'add'; scrollTo(0, 0); }
+  else if (d.cancel !== undefined) V.dr = null;
+  else if (d.pay) { P.log.find(l => l.t === +d.pay).paid = true; save(); }
+  else if (d.payall) { if (!confirm('همه بدهی‌های این فروشنده تسویه شود؟')) return; P.log.forEach(l => { if (!paid(l) && (l.seller || 'بدون نام') === d.payall) l.paid = true; }); save(); }
+  else if (d.bcd) { P.cats.splice(+d.bcd, 1); save(); } else if (t.id === 'bcadd') { P.cats.push('دسته جدید'); save(); }
+  else if (d.bid) { P.items.splice(+d.bid, 1); save(); } else if (t.id === 'biadd') { P.items.push({ name: 'کالای جدید', unit: 'عدد', cat: P.cats[0] || '', price: 0 }); save(); }
+  else if (t.id === 'clr') { if (confirm('همه خریدها پاک شود؟')) { P.log = []; save(); } else return; }
+  else if (t.id === 'exp') { r = 0; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(P)], { type: 'application/json' })); a.download = 'barcode-purchases-' + today() + '.json'; a.click(); }
+  else if (t.id === 'scopy') { r = 0; navigator.clipboard && navigator.clipboard.writeText('🛒 فهرست خرید\n' + lowOf().map(x => `- ${x.it.name}: ${fnum(need(x))} ${x.it.unit}`).join('\n')).then(() => { t.textContent = '✓ کپی شد'; }); }
+  else if (t.id === 'bcsv') { r = 0; const rows = [['تاریخ شمسی', 'تاریخ میلادی', 'دسته', 'کالا', 'واحد', 'مقدار', 'قیمت واحد', 'جمع', 'فروشنده', 'وضعیت', 'توضیح'], ...V.cur.map(l => [jtxt(l.d), l.d, l.cat, l.name, l.unit, l.q, l.price, l.total, l.seller || '', paid(l) ? 'پرداخت شد' : 'نسیه', l.note || ''])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'purchases-' + today() + '.csv'; a.click(); }
+  else if (t.id === 'badd') {
+    r = 0; const i = +$('#bi').value, x = P.items[i], name = x ? x.name : $('#pn').value.trim(), q = parseFloat($('#bq').value), p = parseFloat($('#bp').value) || 0, tot = Math.round(parseFloat($('#bt').value) || q * p);
+    if (!name) { toast('نام کالا را وارد کنید', 1); return ($('#pn') || $('#bi')).focus(); } if (!(q > 0)) { toast('مقدار را وارد کنید', 1); return $('#bq').focus(); }
+    const ed = V.dr && V.dr.edit, l = { t: ed || Date.now(), d: rdD('b'), name, unit: $('#bu').value.trim() || 'عدد', cat: $('#bc').value, q, price: +(tot / q).toFixed(2), total: tot, seller: $('#bs').value.trim(), note: $('#bn').value.trim(), paid: $('#bpd').value === '1' };
+    if (ed) P.log = P.log.filter(z => z.t !== ed); if (!x && !P.items.some(z => z.name === name)) P.items.push({ name, unit: l.unit, cat: l.cat, price: l.price });
+    P.log.push(l); V.dr = null; save(); render(); return toast('✓ ثبت شد: ' + name + ' · ' + money(tot) + ' تومان');
+  } else return;
+  if (r) { if (d.tab === undefined && !d.rg && !d.pg && t.id !== 'bapply') save(); render(); }
+});
+AP_.addEventListener('input', e => {
+  const t = e.target, q = () => +$('#bq').value || 0, up = () => { const v = q() * (+$('#bp').value || 0); $('#bt').value = v ? Math.round(v) : ''; $('#bsum').textContent = 'جمع: ' + money(v) + ' تومان'; };
+  if (t.id === 'bi') { const x = P.items[+t.value]; $('#pnl').hidden = !!x; if (x) { $('#bu').value = x.unit; $('#bc').value = x.cat; $('#bp').value = x.price || ''; up(); } }
+  else if (t.id === 'bq' || t.id === 'bp') up();
+  else if (t.id === 'bt') { const v = +t.value || 0; if (q() && v) $('#bp').value = +(v / q()).toFixed(2); $('#bsum').textContent = 'جمع: ' + money(v) + ' تومان'; }
+  else if (t.dataset.bcat !== undefined) { const o = P.cats[+t.dataset.bcat]; P.cats[+t.dataset.bcat] = t.value; P.items.forEach(x => { if (x.cat === o) x.cat = t.value; }); P.log.forEach(x => { if (x.cat === o) x.cat = t.value; }); save(); }
+  else if (t.dataset.bf) { P.items[+t.dataset.i][t.dataset.bf] = t.dataset.bf === 'price' ? Math.max(0, +t.value || 0) : t.value; save(); }
+});
+AP_.addEventListener('change', e => {
+  const t = e.target, d = t.dataset, v = parseFloat(t.value);
+  if (d.smin !== undefined) { P.items[+d.smin].min = v > 0 ? v : 0; save(); render(); }
+  else if (d.scnt !== undefined && !isNaN(v)) { P.items[+d.scnt].cnt = { q: v, t: Date.now() }; save(); render(); toast('✓ شمارش ثبت شد'); }
+  else if (t.id === 'imp' && t.files[0]) { const f = new FileReader(); f.onload = () => { try { const j = JSON.parse(f.result), b = j.buy && j.buy.log ? j.buy : (j.cats && j.items && j.log ? j : null); if (!b) throw 0; P = { cats: b.cats || [], items: b.items || [], log: b.log || [] }; save(); render(); toast('✓ بازیابی شد: ' + fa(P.log.length) + ' خرید'); } catch (er) { toast('فایل پشتیبان معتبر نیست.', 1); } }; f.readAsText(t.files[0]); }
+});
+render();
+
+
+const route = () => { document.body.dataset.r = location.hash; if (location.hash === '#set') V.tab = 'set'; else if (V.tab === 'set') V.tab = 'add'; render(); }; addEventListener('hashchange', route); route();
+})();
+</script>
+</body>
+</html>

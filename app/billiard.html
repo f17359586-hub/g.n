@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تایمر گیم‌نت</title>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0b12;--panel:#12141f;--line:#242638;--ink:#e9eaf5;--mut:#8b8ea8;--g:#a78bfa;--am:#f5b942;--rd:#ff6b6b;--cw:310px;--ts:1;color-scheme:dark}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;min-height:100vh;color:var(--ink);font:400 1rem/1.7 Vazirmatn,Tahoma,sans-serif;background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--g) 14%,transparent),transparent),var(--bg)}
+.top{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center;justify-content:space-between;padding:12px 24px}
+.top h1{font-size:1.3rem;margin:0;font-weight:800}.top small{color:var(--mut)}
+.sum{color:var(--mut)}.sum b{color:var(--g);font-size:1.15rem}
+.btn{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:12px;padding:6px 16px;font:600 .95rem Vazirmatn,Tahoma,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:color-mix(in srgb,var(--g) 40%,var(--line))}.btn.p{background:var(--g);color:var(--gt);border-color:var(--g)}.btn.w{background:#3a2b0f;border-color:#6b4f15;color:var(--am)}.btn.d{color:var(--rd)}
+:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(var(--cw),1fr));gap:18px;padding:8px 24px 40px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .5s,box-shadow .5s}
+.card.run{border-color:color-mix(in srgb,var(--g) 60%,var(--line));box-shadow:0 12px 40px color-mix(in srgb,var(--g) 14%,transparent)}.card.pause{border-color:#6b4f15}.card.up{border-color:var(--rd);animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px #ff6b6b30}}
+.hd{display:flex;justify-content:space-between;align-items:center}.hd h2{margin:0;font-size:1.1rem}
+.chip{font-size:.75rem;padding:1px 12px;border-radius:99px;background:var(--chip);color:var(--mut)}
+.run .chip{background:color-mix(in srgb,var(--g) 18%,transparent);color:var(--g)}.pause .chip{background:#3a2b0f;color:var(--am)}.up .chip{background:#471c1c;color:var(--rd)}
+canvas{width:100%;height:auto;aspect-ratio:2/1;border-radius:14px;transition:opacity .5s,filter .5s}.card:not(.run):not(.up) canvas{opacity:.5;filter:saturate(.5)}
+.time{direction:ltr;text-align:center;font-weight:600;font-size:calc(var(--cw)*.17*var(--ts));line-height:1.1;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.pause .time{color:var(--am)}.up .time{color:var(--rd)}
+.bar{height:8px;border-radius:99px;background:var(--trk);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--g),var(--g));border-radius:99px;transition:width .9s linear}
+.pause .bar i{background:var(--am)}.up .bar i{background:var(--rd)}
+.meta{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:.85rem;color:var(--mut)}.meta b{color:var(--ink);font-size:1.15rem}
+.acts{display:flex;flex-wrap:wrap;gap:8px}.acts .btn{flex:1 1 30%}
+main{max-width:1200px;margin:0 auto}
+#settings{padding:0 24px 60px;max-width:860px}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:14px 0}.box h2{margin:0 0 10px;font-size:1.05rem}
+.row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin:8px 0}
+label{display:flex;flex-direction:column;gap:2px;font-size:.85rem;color:var(--mut)}label.inl{flex-direction:row;align-items:center;gap:8px;color:var(--ink)}
+input,select{font:1rem Vazirmatn,Tahoma,sans-serif;background:var(--in);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:6px 10px;width:100%}
+input[type=checkbox]{width:auto}input[type=range]{padding:0}
+.trs{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px 12px}@media(max-width:560px){.trs{grid-template-columns:1fr}}.mut{color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+.prev{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}.prev div{background:var(--in);border-radius:10px;padding:4px 10px;font-size:.9rem}.prev b{color:var(--g)}
+dialog{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:20px;max-width:420px;width:92vw}dialog::backdrop{background:#000a}
+dialog h3{margin:0 0 8px}.opts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.opts .btn:first-child{grid-column:1/-1}
+.pbox{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:12px;text-align:center;margin:12px 0}.pbox .big{font-size:1.9rem;direction:rtl}.pbox label{text-align:right}
+.extra{color:var(--rd);background:#2a1414;border-radius:10px;padding:2px 10px;font-size:.9rem;text-align:center}.xline{color:var(--rd);margin:6px 0}
+#reports{padding:0 24px 60px;max-width:960px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}.stat{background:var(--in);border:1px solid var(--line);border-radius:14px;padding:8px 14px;color:var(--mut);font-size:.85rem}.stat b{display:block;font-size:1.3rem;color:var(--g)}
+.chart{display:flex;align-items:flex-end;gap:5px;height:190px;padding-top:8px;border-bottom:1px solid var(--line)}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;background:none;border:0;padding:0;color:var(--mut);font:inherit;font-size:.7rem}.col i{display:block;width:100%;background:linear-gradient(180deg,var(--g),var(--g));border-radius:6px 6px 0 0}button.col{cursor:pointer}button.col:hover i{filter:brightness(1.2)}
+tfoot td{font-weight:800;color:var(--g)}
+.ilines{display:flex;flex-direction:column;gap:0;background:var(--in);border-radius:10px;padding:3px 10px;font-size:.85rem;color:var(--mut)}.ilines b{color:var(--ink)}
+.igrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:8px;margin:10px 0}.igrid .btn{padding:6px 4px;text-align:center}.igrid small{color:var(--mut);font-weight:400}
+.olr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 0;border-bottom:1px solid var(--line)}.olr .step{width:30px;height:30px;border-radius:50%;border:1px solid var(--line);background:var(--in);color:var(--ink);font-size:1.1rem;cursor:pointer}.olr .qty2{display:flex;align-items:center;gap:8px}
+.olt{margin:10px 0;font-size:1.05rem}.olt b{color:var(--g)}.bill{width:100%;font-size:.9rem;margin:6px 0}.bill td{border:0;padding:1px 4px}.bill td:last-child{text-align:left;color:var(--mut)}
+.big{font-size:2rem;font-weight:800;color:var(--g);direction:ltr;text-align:center}
+.rn{background:none;border:0;color:var(--mut);cursor:pointer;font:inherit;padding:0 4px}
+.bn{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;margin:10px 24px 0;padding:8px 14px;border:1px solid #6b4f15;background:#3a2b0f;color:var(--am);border-radius:12px}
+@media(max-width:560px){.top{padding:12px 14px}.grid{padding:6px 14px 40px}}.pro{background:var(--g);color:var(--gt)!important;border-radius:6px;padding:0 6px;font-size:.65rem;margin-inline-start:4px;vertical-align:middle}.thg{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.th i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-inline-end:6px;vertical-align:middle}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:18px 24px 0}.bwrap{padding:12px 24px 40px;display:grid;gap:14px;max-width:1100px;margin:auto}
+.bt{width:100%;border-collapse:collapse}.bt th,.bt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.bt th{color:var(--mut);font-weight:500;font-size:.85rem}
+.chg{font-size:.85rem;color:var(--mut);display:block}.chg.up{color:var(--rd)}.chg.dn{color:#4ade80}
+.bars{display:flex;align-items:flex-end;gap:3px;height:120px}.bars i{flex:1;background:var(--g);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}.cbar{height:8px;border-radius:6px;background:var(--trk);overflow:hidden}.cbar i{display:block;height:100%;background:var(--g)}.dtr{display:flex;gap:6px}
+
+html,body{max-width:100%;overflow-x:hidden}.box,.bwrap>*,.stats>*{min-width:0;max-width:100%}.bwrap{grid-template-columns:minmax(0,1fr)}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}.tw .bt{min-width:460px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tabs{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);padding-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:10px 0}.fgrid label{display:grid;gap:5px;font-size:.9rem;color:var(--mut)}.fgrid input,.fgrid select{width:100%;box-sizing:border-box;font-size:1rem;padding:11px 12px;border-radius:12px}
+.req::after{content:" *";color:var(--rd)}.more{margin:6px 0 4px}.more summary{cursor:pointer;color:var(--g);padding:8px 0}
+.subm{display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;bottom:0;background:var(--panel);padding:12px 0 4px;border-top:1px solid var(--line);margin-top:10px}.btn.big{padding:12px 24px;font-size:1.05rem}
+.bars2{display:flex;align-items:flex-end;gap:3px;height:150px;padding-bottom:20px}.bc{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;position:relative}.bc i{width:100%;background:var(--g);border-radius:4px 4px 0 0;min-height:2px;opacity:.85}.bc small{position:absolute;bottom:-18px;font-size:.62rem;color:var(--mut);white-space:nowrap}
+#toast{position:fixed;bottom:26px;left:50%;transform:translate(-50%,24px);opacity:0;pointer-events:none;background:var(--panel);color:var(--ink);border:1px solid var(--g);padding:12px 20px;border-radius:14px;box-shadow:0 12px 30px #0008;z-index:99;transition:.25s}#toast.show{opacity:1;transform:translate(-50%,0)}#toast.bad{border-color:var(--rd)}
+@media(max-width:560px){.bwrap{padding:10px 12px 40px}.tabs{padding-inline:12px}.bt th,.bt td{padding:7px 5px;font-size:.85rem}.stat b{font-size:1.05rem}}
+</style>
+<style>#exp,label:has(>#imp){display:none!important}</style><script>(function(){const st=document.createElement('style');function go(){let t;try{t=JSON.parse(localStorage.getItem('ui_theme'))}catch(e){}if(!t)return;
+const v=Object.entries(t.v).map(([k,x])=>`--${k}:${x}!important`).join(';');
+st.textContent=`:root{${v};color-scheme:${t.dark?'dark':'light'}!important}body,button,input,select,textarea{font-family:${t.font},Tahoma,sans-serif!important}
+[hidden]{display:none!important}
+.top h1,.top nav,[data-ct="menu"],[data-tab="set"],body[data-r="#cafeset"] .tabs,body[data-r="#set"] .tabs,.box:has(#exp),.box:has(#imp),.box:has([data-c="name"]){display:none!important}
+.top{background:none!important;border:0!important;position:static!important;backdrop-filter:none!important}
+:root{--card:var(--panel);--bd:var(--line);--tx:var(--ink);--mu:var(--mut)}
+body{background:radial-gradient(900px 500px at 85% -10%,color-mix(in srgb,var(--g) 14%,transparent),transparent),var(--bg)!important;color:var(--ink)!important}
+aside{background:var(--panel)!important}nav button.on{background:color-mix(in srgb,var(--g) 20%,transparent)!important;color:var(--ink)!important}
+button.b,input,select,textarea{background:var(--panel)!important;color:var(--ink)!important;border:1px solid var(--line)!important}select option{background:var(--bg)}
+.go,.btn.p,.subt .on{background:var(--g)!important;color:var(--gt)!important}
+.card,.box,.stat,.md{background:var(--panel)!important;border:1px solid var(--line)!important}
+.subt{position:absolute;top:0;right:0;left:0;height:58px;display:flex;gap:8px;align-items:center;padding:0 24px;border-bottom:1px solid var(--line)}.subt:empty{display:none}.subt:not(:empty)~.pane{top:58px;height:calc(100% - 58px)}
+.tabs{background:var(--bg)!important;gap:8px}.btn,.b{border-radius:12px!important;transition:border-color .15s,transform .15s}.btn:hover,.b:hover{border-color:var(--g);transform:translateY(-1px)}.btn.p{color:var(--gt)!important}
+.card,.box,.stat{border-radius:16px!important}input,select,textarea{border-radius:10px!important}`;document.documentElement.appendChild(st)}
+addEventListener('DOMContentLoaded',go);addEventListener('storage',go);window.__skin=go})()</script></head>
+<body>
+<header class="top">
+  <div><h1>گیم‌نت</h1><small id="clock"></small></div>
+  <div class="sum" id="snh" hidden>🔔 برای فعال شدن صدا، یک بار روی صفحه کلیک کنید</div>
+  <nav><a class="btn" id="cbtn" href="#cafe">☕ کافه</a> <a class="btn" id="bybtn" hidden href="#buy">🧾 خریدها</a> <a class="btn" id="rep" href="#reports">📊 گزارش</a> <button class="btn" id="fs" aria-label="تمام‌صفحه">⛶ تمام‌صفحه</button> <a class="btn" id="nav" href="#settings">⚙ تنظیمات گیم‌نت</a></nav>
+</header>
+<div class="bn" id="bn" hidden><span id="bnt"></span><span><button class="btn p" id="bnb" type="button">دانلود پشتیبان</button> <button class="btn" id="bnl" type="button">بعداً</button></span></div>
+<main id="buy" hidden></main>
+<main id="cafe" hidden></main>
+<main id="home"><div class="stats" id="ds" style="padding:12px 24px 0"></div><div class="grid" id="grid"></div></main>
+<main id="settings" hidden></main>
+<main id="reports" hidden></main>
+<dialog id="dlg"></dialog><dialog id="cdlg"></dialog>
+
+<script>
+/* نقشه فایل (نسخه گیم‌نت؛ برای پیدا کردن هر بخش، عنوان را با Ctrl+F جستجو کنید):
+   ۱) داده و ذخیره‌سازی ........ DEF (تنظیمات پیش‌فرض)، DEFITEMS (آیتم‌های سفارش)، IndexedDB/boot/save
+   ۲) ابزارها ................... fa/money (اعداد فارسی)، hms، cost (فرمول قیمت و گرد کردن)
+   ۳) صدا ....................... beep (آلارم ۸ ثانیه‌ای)
+   ۴) صفحه اول: سیستم‌ها ....... renderGrid، askStart، askStop (صورت‌حساب)، tick (به‌روزرسانی هر ۲۵۰ میلی‌ثانیه)، سفارش‌ها: openOrder
+   ۵) گرافیک ..................... newSim، simStep، phys (فیزیک توپ)، draw (سیستم با رنگ پارچه)
+   ۶) تنظیمات ................... renderSettings، آیتم‌های سفارش، نام/نوع/قیمت سیستم‌ها
+   ۷) گزارش ماهانه و سالانه ..... jal (تاریخ شمسی)، sumOf، renderReports، CSV
+   ۸) مسیریابی .................. route (صفحه‌ها: #home، #settings، #reports) */
+// ===================== داده و ذخیره‌سازی (در مرورگر همین سیستم) =====================
+const LS = 'billiard_timer_v1', $ = s => document.querySelector(s);
+const DEF = { n: 6, w: 330, ts: 100, price: 60000, step: 1000, mode: 'near', sound: true, anim: true, theme: 'dark', name: 'گیم‌نت', slogan: '', logo: '🖥️', mel: 'rand', vol: 80 };
+const DEFITEMS = [['نوشابه', 40000], ['آب معدنی', 20000], ['چیپس', 60000], ['پفک', 40000], ['انرژی‌زا', 90000], ['چای', 55000]];   // آیتم‌های پیش‌فرض سفارش (از تنظیمات قابل تغییر)
+const blank = i => ({ name: 'سیستم ' + fa(i + 1), kind: 'g', price: 0, active: false, run: false, start: 0, acc: 0, plan: 0, alerted: false, items: [] });
+const THEMES = [
+  { id: 'gaming', name: 'گیمینگ', dark: 1, bg: '#0a0b12', panel: '#12141f', line: '#242638', ink: '#e9eaf5', mut: '#8b8ea8', g: '#a78bfa', gt: 'var(--gt)', in: 'var(--in)', trk: 'var(--trk)', chip: 'var(--chip)', room: ['#0c0d17', '#14162a', '#090a12', '#23263f'] },
+  { id: 'dark', name: 'تاریک', dark: 1, bg: '#0f1012', panel: '#17181c', line: '#2a2c33', ink: '#ececf1', mut: '#9a9ca8', g: '#7aa2ff', gt: '#08101f', in: '#0c0d10', trk: '#0a0b0d', chip: '#202228', room: ['#101115', '#17181d', '#0c0d10', '#26282f'] },
+  { id: 'light', name: 'روشن', dark: 0, bg: '#eef0f6', panel: '#ffffff', line: '#d9dce8', ink: '#171a2b', mut: '#666b85', g: '#5b4bdb', gt: '#ffffff', in: '#f4f5fa', trk: '#e3e5ef', chip: '#eceef6', room: ['#dfe3ee', '#cfd5e5', '#bfc6d9', '#aab2c8'] },
+  { id: 'cyber', name: 'سایبرپانک', dark: 1, bg: '#0d0a14', panel: '#17111f', line: '#3a2146', ink: '#f6eefc', mut: '#a88fb8', g: '#fcee0a', gt: '#1a1500', in: '#0f0a17', trk: '#08050d', chip: '#241830', room: ['#120b1b', '#1d1028', '#0b0710', '#6b2147'] },
+  { id: 'ocean', name: 'اقیانوس', dark: 1, bg: '#061520', panel: '#0b2030', line: '#17384d', ink: '#e4f4fb', mut: '#84a7ba', g: '#2dd4bf', gt: '#021916', in: '#071824', trk: '#04101a', chip: '#10293a', room: ['#07182a', '#0c2a3d', '#051521', '#17384d'] },
+  { id: 'sunset', name: 'غروب', dark: 1, bg: '#170d12', panel: '#22141b', line: '#3d2330', ink: '#fbeee8', mut: '#b89a9a', g: '#fb923c', gt: '#1f0d02', in: '#190e14', trk: '#10080c', chip: '#2f1b25', room: ['#1f0f17', '#2d1620', '#14090e', '#4a2a38'] },
+  { id: 'matrix', name: 'ماتریکس', dark: 1, bg: '#030a06', panel: '#08140c', line: '#12301c', ink: '#dff7e6', mut: '#7fa88b', g: '#4ade80', gt: '#02160a', in: '#050f08', trk: '#030906', chip: '#0d2216', room: ['#040d07', '#0a1a10', '#030905', '#12301c'] }];
+let TH = THEMES[0];
+let S = null, db = null, lastLog = '', tm = 0;   // S در boot() پر می‌شود
+function norm(j) {
+  j = j && j.cfg ? j : { cfg: {}, tables: [], log: [] };
+  j.cfg = { ...DEF, ...j.cfg }; j.tables = j.tables || []; j.log = j.log || [];
+  while (j.tables.length < j.cfg.n) j.tables.push(blank(j.tables.length));
+  j.tables.forEach(t => { t.items = t.items || []; t.kind = FELT[t.kind] ? t.kind : 'g'; });
+  j.items = j.items || DEFITEMS.map(([name, price]) => ({ name, price }));
+  j.buy = j.buy || DEFBUY(); j.buy.log = j.buy.log || []; j.buy.cats = j.buy.cats || []; j.buy.items = j.buy.items || [];
+  return j;
+}
+// ذخیره‌سازی اصلی: IndexedDB (فضای بسیار بیشتر از localStorage، بدون سقف ۲۰٬۰۰۰ رکورد).
+// تنظیمات/سیستم‌ها در کلید main و گزارش‌ها در کلید log ذخیره می‌شوند؛ log فقط وقتی تغییر کرده باشد دوباره نوشته می‌شود.
+// اگر IndexedDB در دسترس نبود، مثل قبل از localStorage استفاده می‌شود.
+const idbOpen = () => new Promise((ok, no) => { const r = indexedDB.open('billiard_timer_db', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); });
+const idbGet = k => new Promise((ok, no) => { const q = db.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); });
+const idbPut = o => new Promise((ok, no) => { const tx = db.transaction('kv', 'readwrite'), st = tx.objectStore('kv'); for (const k in o) st.put(o[k], k); tx.oncomplete = ok; tx.onerror = tx.onabort = () => no(tx.error); });
+const logSig = () => S.log.length + ':' + (S.log.length ? S.log[S.log.length - 1].t : 0);
+function flush() {
+  clearTimeout(tm); tm = 0; if (!S) return Promise.resolve();
+  if (!db) { try { localStorage.setItem(LS, JSON.stringify(S)); } catch (e) { showBn('ذخیره‌سازی انجام نشد! از بخش تنظیمات خروجی بگیرید.', 1); } return Promise.resolve(); }
+  const { log, ...main } = S; main.buy = { ...S.buy, log: [] }; const o = { main }, sg = logSig() + '|' + S.buy.log.length + ':' + S.buy.log.reduce((q, l) => q + l.t % 1e6 + l.total, 0); if (sg !== lastLog) { o.log = log; o.blog = S.buy.log; }
+  const prev = lastLog; lastLog = sg;
+  return idbPut(o).catch(() => { lastLog = prev === sg ? '' : prev; showBn('ذخیره‌سازی انجام نشد! فضای مرورگر پر است یا ذخیره‌سازی غیرفعال است. از بخش تنظیمات خروجی بگیرید.', 1); });
+}
+const save = () => { if (!tm) tm = setTimeout(flush, 120); };
+addEventListener('pagehide', flush); document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); });
+async function boot() {
+  let j = null;
+  try { db = await idbOpen(); const m = await idbGet('main'); if (m) { j = { ...m, log: (await idbGet('log')) || [] }; const bl = await idbGet('blog'); if (j.buy && bl) j.buy.log = bl; } } catch (e) { db = null; }
+  if (!j) { try { j = JSON.parse(localStorage.getItem(LS)); } catch (e) {} }   // انتقال خودکار داده‌های قبلی (نسخه localStorage)
+  S = norm(j); cfix(); lastLog = '';
+  if (db) { try { navigator.storage && navigator.storage.persist && navigator.storage.persist(); } catch (e) {} await flush(); }
+}
+// یادآور ماهانه پشتیبان و پیام خطا
+function showBn(t, force) { $('#bnt').textContent = t; $('#bn').hidden = false; }
+function backupDue() { return false; return S.log.length && Date.now() - (S.lastBackup || 0) > 30 * 864e5 && Date.now() - (S.bnSnooze || 0) > 7 * 864e5; }
+function doBackup() { S.lastBackup = Date.now(); save(); const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], { type: 'application/json' })); a.download = 'billiard-backup-' + today() + '.json'; a.click(); $('#bn').hidden = true; }
+document.addEventListener('click', e => {
+  if (e.target.id === 'bnb') doBackup();
+  if (e.target.id === 'bnl') { S.bnSnooze = Date.now(); save(); $('#bn').hidden = true; }
+});
+
+// ===================== ابزارها =====================
+function fa(n) { return String(n).replace(/\d/g, d => '۰۱۲۳۴۵۶۷۸۹'[d]); }
+const money = n => fa(Math.round(n).toLocaleString('en-US').replace(/,/g, '٬'));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const p2 = n => String(n).padStart(2, '0'), rnd = (a, b) => a + Math.random() * (b - a);
+const hms = ms => { const s = Math.floor(ms / 1000); return `${p2(Math.floor(s / 3600))}:${p2(Math.floor(s / 60) % 60)}:${p2(s % 60)}`; };
+const el = t => t.acc + (t.run ? Date.now() - t.start : 0);          // مدت سپری‌شده (میلی‌ثانیه)
+const rate = t => t.price > 0 ? t.price : S.cfg.price;                // قیمت ساعتی سیستم
+const today = () => new Date().toLocaleDateString('en-CA');
+
+// قیمت متناسب با زمان: قیمت ساعتی × (مدت / ۶۰ دقیقه)، سپس حداقل مبلغ و گرد کردن
+function cost(ms, r) {
+  const c = S.cfg; let v = r * ms / 3600000;
+  if (c.step > 0) { const q = v / c.step; v = (c.mode === 'up' ? Math.ceil(q - 1e-9) : Math.round(q)) * c.step; }
+  return Math.round(v);
+}
+
+// ===================== صدا (۸ ثانیه؛ با کلیک روی صفحه قطع می‌شود) =====================
+let ac = null, alarm = null;
+document.addEventListener('click', () => {
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (e) {}
+  stopAlarm();
+});
+function stopAlarm() { if (!alarm) return; try { alarm.g.gain.value = 0; alarm.o.forEach(o => { try { o.stop(); } catch (e) {} }); } catch (e) {} alarm = null; }
+const MEL = [
+  { n: 'ارکید', w: 'square', s: .14, k: [[0, 1], [4, 1], [7, 1], [12, 2], [7, 1], [4, 1], [0, 2], [2, 1], [5, 1], [9, 1], [14, 2], [9, 1], [5, 1], [2, 2]] },
+  { n: 'زنگ آرام', w: 'triangle', s: .3, k: [[12, 1], [7, 1], [9, 1], [4, 2], [7, 1], [2, 1], [4, 1], [0, 3]] },
+  { n: 'فانفار', w: 'sawtooth', s: .12, k: [[0, 1], [0, 1], [0, 1], [7, 3], [4, 1], [4, 1], [4, 1], [12, 4]] },
+  { n: 'دیسکو', w: 'square', s: .11, k: [[0, 1], [null, 1], [12, 1], [null, 1], [7, 1], [null, 1], [12, 1], [null, 1], [5, 1], [null, 1], [12, 1], [null, 1], [3, 1], [null, 1], [10, 1], [null, 1]] },
+  { n: 'فضایی', w: 'sine', s: .2, k: [[0, 1], [7, 1], [12, 1], [16, 1], [12, 1], [7, 1], [3, 1], [10, 1], [15, 1], [19, 1], [15, 1], [10, 1]] },
+  { n: 'ریتمیک', w: 'triangle', s: .1, k: [[0, 1], [0, 1], [12, 2], [0, 1], [0, 1], [12, 2], [7, 1], [7, 1], [14, 2], [5, 1], [5, 1], [12, 2]] }];
+let lastMel = -1, prevM = null;
+function playMel(i, dur) {                       // زنگ دو‌نتی + آهنگ کوتاه (هرچه تولید می‌شود با WebAudio ساخته می‌شود، بدون فایل)
+  const m = MEL[i], g = ac.createGain(), o = [], t0 = ac.currentTime + .05; g.gain.value = (S.cfg.vol || 80) / 100 * .5; g.connect(ac.destination);
+  const note = (f, t, d, w) => { const os = ac.createOscillator(), eg = ac.createGain(); os.type = w; os.frequency.value = f; eg.gain.setValueAtTime(0, t); eg.gain.linearRampToValueAtTime(1, t + .01); eg.gain.exponentialRampToValueAtTime(.001, t + d); os.connect(eg); eg.connect(g); os.start(t); os.stop(t + d + .02); o.push(os); };
+  note(1318, t0, .6, 'sine'); note(988, t0 + .4, .7, 'sine'); let t = t0 + 1;
+  while (t < t0 + dur) for (const [n, b] of m.k) { const d = b * m.s; if (n !== null) note(523.25 * 2 ** (n / 12), t, d * .95, m.w); t += d; if (t >= t0 + dur) break; }
+  return { g, o };
+}
+function beep() {
+  if (!S.cfg.sound || !ac) return; if (ac.state === 'suspended') ac.resume(); stopAlarm();
+  let i = S.cfg.mel === 'rand' || S.cfg.mel == null ? Math.floor(Math.random() * MEL.length) : +S.cfg.mel; if (S.cfg.mel === 'rand' && i === lastMel) i = (i + 1) % MEL.length; lastMel = i;
+  const mine = playMel(i, 8); alarm = mine; setTimeout(() => { if (alarm === mine) alarm = null; }, 8500);
+}
+
+// ===================== صفحه اول: سیستم‌ها =====================
+const grid = $('#grid'), dlg = $('#dlg'), CH = { free: 'آزاد', run: 'در حال بازی', pause: 'متوقف', up: 'زمان تمام شد' };
+function applyCfg() {
+  const r = document.documentElement.style, c = S.cfg; r.setProperty('--cw', c.w + 'px'); r.setProperty('--ts', c.ts / 100);
+  TH = THEMES.find(t => t.id === (localStorage.getItem('ui_tid') || c.theme)) || THEMES[0]; ['bg', 'panel', 'line', 'ink', 'mut', 'g', 'gt', 'in', 'trk', 'chip'].forEach(k => r.setProperty('--' + k, TH[k])); r.colorScheme = TH.dark ? 'dark' : 'light';
+  $('.top h1').innerHTML = esc(c.logo) + ' ' + esc(c.name) + ' <small class="pro">PRO</small>'; document.title = c.name + ' — تایمر پرو';
+}
+
+function renderGrid() {
+  grid.innerHTML = S.tables.map((t, i) => `<article class="card free" data-i="${i}"><div class="hd"><h2>${esc(t.name)}</h2><span class="chip">آزاد</span></div>
+    <canvas width="680" height="340"></canvas><div class="time">00:00:00</div><div class="bar"><i></i></div>
+    <div class="meta"><span class="plan"></span><b class="cost"></b></div><div class="extra" hidden></div><div class="ilines" hidden><span class="is"></span><b class="it"></b></div>
+    <div class="acts">${!t.active ? '<button class="btn p" data-a="start">▶ شروع</button>' :
+      `${t.run ? '<button class="btn w" data-a="pause">⏸ مکث</button>' : '<button class="btn p" data-a="resume">▶ ادامه</button>'}${t.plan > 0 ? '<button class="btn" data-a="plus">+۱۵</button>' : ''}<button class="btn" data-a="order">🥤 سفارش</button><button class="btn d" data-a="stop">⏹ پایان</button>`}</div></article>`).join('');
+  if (io) io.disconnect(); io = new IntersectionObserver(es => es.forEach(e => { e.target._vis = e.isIntersecting; })); grid.querySelectorAll('canvas').forEach(cv => io.observe(cv));
+  tick();
+}
+
+grid.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return; const i = +b.closest('.card').dataset.i, t = S.tables[i], a = b.dataset.a;
+  if (a === 'start') return askStart(i);
+  if (a === 'pause') { t.acc = el(t); t.run = false; }
+  if (a === 'resume') { t.start = Date.now(); t.run = true; }
+  if (a === 'plus') { t.plan += 15; t.alerted = false; }
+  if (a === 'order') return openOrder(i);
+  if (a === 'stop') return askStop(i);
+  save(); renderGrid();
+});
+
+function askStart(i) {
+  dlg.innerHTML = `<h3>شروع ${esc(S.tables[i].name)}</h3><p class="mut">مدت بازی را انتخاب کنید؛ نوار زمان بر اساس آن پر می‌شود.</p>
+  <div class="opts" data-i="${i}"><button class="btn p" data-go="0">آزاد (بدون محدودیت)</button>${[30, 60, 90, 120].map(m => `<button class="btn" data-go="${m}">${fa(m)} دقیقه</button>`).join('')}</div>
+  <div class="row"><label>مدت دلخواه (دقیقه)<input id="cm" type="text" inputmode="decimal" min="1" max="720"></label><button class="btn" data-go="c" data-i="${i}">شروع</button></div>`;
+  dlg.showModal();
+}
+function askStop(i) {
+  const t = S.tables[i], ms = el(t), r = rate(t), lim = t.plan * 60000, its = t.items, ia = itemsSum(its);
+  const game = cost(t.plan > 0 ? lim : ms, r), extra = t.plan > 0 && ms > lim ? Math.max(0, cost(ms, r) - game) : 0, total = game + ia;
+  dlg.innerHTML = `<h3>پایان ${esc(t.name)}</h3><div class="big">${hms(ms)}</div>
+  <div class="pbox"><div class="mut">بازی ${t.plan > 0 ? `بر اساس مدت انتخابی (${fa(t.plan)} دقیقه)` : 'بر اساس مدت بازی'} · قیمت ساعتی ${money(r)}</div>
+  <table class="bill"><tr><td>بازی</td><td>${money(game)}</td></tr>${its.map(x => `<tr><td>${esc(x.n)} × ${fa(x.q)}</td><td>${money(x.p * x.q)}</td></tr>`).join('')}</table>
+  <div class="big" id="amtv">${money(total)} تومان</div>
+  ${extra ? `<div class="xline">اضافه‌بازی: <b>${money(extra)} تومان</b> <span class="mut">(در مبلغ بالا حساب نشده)</span></div><button class="btn w" data-ext="${extra}" data-base="${total}">＋ افزودن مبلغ اضافه‌تایم</button>` : ''}
+  <label id="fal" hidden>مبلغ جدید (تومان)<input id="fa" type="text" inputmode="decimal" step="500" min="0" value="${total}"></label></div>
+  <div class="row"><button class="btn p" data-fin="${i}" data-ms="${ms}">✓ تأیید و ثبت (Enter)</button><button class="btn" data-chg>✎ تغییر مبلغ / تخفیف</button><button class="btn" data-x>ادامه بازی</button></div>`;
+  dlg.showModal(); dlg.querySelector('[data-fin]').focus();
+}
+dlg.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'fa') { e.preventDefault(); dlg.querySelector('[data-fin]').click(); } });
+dlg.addEventListener('click', e => {
+  const ob = e.target.closest('[data-add],[data-inc],[data-sub]');
+  if (ob) {
+    const tg = dlg.dataset.o, cart = cartOf(tg), d = ob.dataset;
+    if (d.add !== undefined) { const it = S.items[+d.add], f = cart.find(x => x.n === it.name && x.p === it.price); if (f) f.q++; else cart.push({ n: it.name, p: it.price, q: 1 }); }
+    else if (d.inc !== undefined) cart[+d.inc].q++;
+    else if (d.sub !== undefined && --cart[+d.sub].q <= 0) cart.splice(+d.sub, 1);
+    save(); renderOrder(); tick(); return;
+  }
+  if (e.target === dlg || e.target.dataset.x !== undefined) return dlg.close();
+  if (e.target.dataset.ext !== undefined) {
+    const x = e.target, on = x.dataset.on === '1', v = +x.dataset.base + (on ? 0 : +x.dataset.ext);
+    $('#fa').value = v; $('#amtv').textContent = money(v) + ' تومان'; x.dataset.on = on ? '0' : '1';
+    x.textContent = on ? '＋ افزودن مبلغ اضافه‌تایم' : '✓ اضافه‌تایم اضافه شد (برای حذف دوباره بزنید)'; dlg.querySelector('[data-fin]').focus(); return;
+  }
+  if (e.target.dataset.chg !== undefined) { $('#amtv').hidden = true; $('#fal').hidden = false; e.target.hidden = true; const f = $('#fa'); f.focus(); f.select(); return; }
+  const go = e.target.dataset.go, fin = e.target.dataset.fin;
+  if (go !== undefined) {
+    const i = +(e.target.dataset.i ?? e.target.closest('[data-i]').dataset.i), t = S.tables[i];
+    const m = go === 'c' ? Math.max(1, Math.min(720, parseInt($('#cm').value) || 0)) : +go; if (go === 'c' && !$('#cm').value) return;
+    Object.assign(t, { active: true, run: true, start: Date.now(), acc: 0, plan: m, alerted: false, items: [] }); sims[i] = newSim(); dlg.close(); save(); renderGrid();
+  }
+  if (fin !== undefined) {
+    const i = +fin, t = S.tables[i]; const ia = itemsSum(t.items); S.log.push({ t: Date.now(), d: today(), name: t.name, ms: +e.target.dataset.ms, amount: Math.max(0, +$('#fa').value || 0), ia, items: t.items.map(x => ({ ...x })) });
+    Object.assign(t, { active: false, run: false, start: 0, acc: 0, plan: 0, alerted: false, items: [] }); sims[i] = newSim(); dlg.close(); save(); renderGrid();
+  }
+});
+
+const itemsSum = a => a.reduce((x, i) => x + i.p * i.q, 0), itemsText = a => a.map(i => i.n + '×' + fa(i.q)).join('، ');
+const tgName = tg => S.tables[+tg].name, cartOf = tg => S.tables[+tg].items;
+function openOrder(tg) { dlg.dataset.o = tg; renderOrder(); dlg.showModal(); }
+function renderOrder() {
+  const tg = dlg.dataset.o, cart = cartOf(tg);
+  dlg.innerHTML = `<h3>سفارش ${esc(tgName(tg))}</h3>
+  <div class="igrid">${S.items.map((x, i) => `<button class="btn" data-add="${i}"><b>${esc(x.name)}</b><br><small>${money(x.price)}</small></button>`).join('') || '<p class="mut">اول از تنظیمات آیتم اضافه کنید.</p>'}</div>
+  <div>${cart.map((x, i) => `<div class="olr"><span>${esc(x.n)}</span><span class="qty2"><button class="step" data-sub="${i}" aria-label="کم">−</button><b>${fa(x.q)}</b><button class="step" data-inc="${i}" aria-label="زیاد">+</button></span><b>${money(x.p * x.q)}</b></div>`).join('') || '<p class="mut">هنوز آیتمی اضافه نشده؛ روی آیتم‌ها بزنید.</p>'}</div>
+  <div class="olt">جمع آیتم‌ها: <b>${money(itemsSum(cart))} تومان</b></div>
+  <div class="row"><button class="btn p" data-x>✓ بستن</button></div>`;
+}
+const todayTotal = () => S.log.filter(l => l.d === today()).reduce((a, l) => a + l.amount, 0);
+let dsK = '';
+function dash() {
+  const n = S.tables.filter(t => t.active).length, k = S.log.length + today() + n; if (k === dsK) return; dsK = k; const td = sumOf(S.log.filter(l => l.d === today()));
+  $('#ds').innerHTML = `<div class="stat">سیستم‌های روشن<b>${fa(n)} از ${fa(S.tables.length)}</b></div>`;
+}
+function tick() {
+  if (!S) return; dash();
+  $('#clock').textContent = new Date().toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' }) + (S.cfg.slogan ? ' · ' + S.cfg.slogan : '');
+  $('#snh').hidden = !(S.cfg.sound && !ac && S.tables.some(t => t.active));
+  grid.querySelectorAll('.card').forEach(c => {
+    const t = S.tables[+c.dataset.i], ms = el(t), lim = t.plan * 60000, up = t.active && t.plan > 0 && ms >= lim;
+    if (up && t.run && !t.alerted) { t.alerted = true; save(); beep(); }
+    const st = !t.active ? 'free' : up ? 'up' : t.run ? 'run' : 'pause';
+    if (c.dataset.st !== st) { c.dataset.st = st; c.className = 'card ' + st; c.querySelector('.chip').textContent = CH[st]; }
+    let p = 0, txt = 'آماده شروع';
+    if (t.active && t.plan > 0) { p = Math.min(1, ms / lim); txt = ms < lim ? `از ${fa(t.plan)} دقیقه · ${fa(Math.ceil((lim - ms) / 60000))} دقیقه مانده` : `زمان تمام شد · ${fa(Math.floor((ms - lim) / 60000))} دقیقه اضافه`; }
+    else if (t.active) { p = (ms % 3600000) / 3600000; txt = `بدون محدودیت · ساعت ${fa(Math.floor(ms / 3600000) + 1)}`; }
+    c.querySelector('.time').textContent = hms(ms); c.querySelector('.bar i').style.width = (p * 100) + '%';
+    const r = rate(t), base = t.active ? cost(t.plan > 0 ? lim : ms, r) : 0, extra = t.active && t.plan > 0 && ms > lim ? Math.max(0, cost(ms, r) - base) : 0;
+    c.querySelector('.plan').textContent = txt; c.querySelector('.cost').textContent = money(base) + ' تومان';
+    const ex = c.querySelector('.extra'); ex.hidden = !extra; if (extra) ex.textContent = `اضافه‌بازی: ${money(extra)} تومان (جدا حساب می‌شود)`;
+    const its = t.active ? t.items : [], il = c.querySelector('.ilines'); il.hidden = !its.length;
+    if (its.length) { il.querySelector('.is').textContent = '🥤 ' + itemsText(its); il.querySelector('.it').textContent = 'جمع: ' + money(base + itemsSum(its)) + ' تومان'; }
+  });
+}
+setInterval(tick, 250);
+
+// ===================== گرافیک: سیستم گیم‌نت با بازیکن، چوب و توپ‌های تصادفی =====================
+const SW = 340, SH = 170, TX = 46, TY = 22, TW = 248, BH = 126, BR = 6.5, MAXV = 330, DEC = 60, REST = .86;
+const POCKETS = [[TX, TY], [TX + TW / 2, TY - 1], [TX + TW, TY], [TX, TY + BH], [TX + TW / 2, TY + BH + 1], [TX + TW, TY + BH]];
+const COLS = ['#e8605a', '#f2c14e', '#4aa3df', '#7cc576', '#b48ae0', '#f08a4b'], sims = [];
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FELT = { g: ['#1f7a5c', '#145241'], b: ['#2a6fb0', '#1a4a80'], r: ['#a63a4a', '#6e2230'] };
+function rerack(s) {                                  // چیدمان تصادفی: مثلثی یا پراکنده
+  s.balls = [{ x: TX + TW * .27, y: TY + BH / 2, vx: 0, vy: 0, c: '#f4f1e8' }]; let k = 0;
+  if (Math.random() < .55) { for (let r = 0; r < 3; r++) for (let i = 0; i <= r; i++) s.balls.push({ x: TX + TW * .68 + r * BR * 1.8, y: TY + BH / 2 + (i - r / 2) * BR * 2.1, vx: 0, vy: 0, c: COLS[k++] }); return; }
+  while (s.balls.length < 7) { const x = rnd(TX + TW * .45, TX + TW - 14), y = rnd(TY + 14, TY + BH - 14); if (s.balls.every(o => Math.hypot(o.x - x, o.y - y) > BR * 2.4)) s.balls.push({ x, y, vx: 0, vy: 0, c: COLS[k++] }); }
+}
+function newSim() { const s = { phase: 'idle', t: 0, wait: rnd(.6, 2), ang: 0, pow: 0, cueD: 0, from: 0 }; rerack(s); return s; }
+function startShot(s) {
+  let c = s.balls[0]; if (c.gone || c.x > TX + TW * .5) { c.gone = false; c.x = TX + TW * .27; c.y = TY + BH / 2 + rnd(-20, 20); c.vx = c.vy = 0; }
+  let tg = s.balls.slice(1).filter(b => !b.gone); if (tg.length < 2) { rerack(s); c = s.balls[0]; tg = s.balls.slice(1); }
+  const right = tg.filter(b => b.x > c.x + 10), b = (right.length ? right : tg)[Math.floor(Math.random() * (right.length || tg.length))];
+  s.ang = Math.atan2(b.y - c.y, b.x - c.x) + rnd(-.1, .1); s.pow = rnd(.45, .95); s.phase = 'aim'; s.t = 0; s.cueD = 0;
+}
+function phys(s, dt) {
+  const bs = s.balls, n = Math.max(1, Math.round(dt * 120)), h = dt / n;
+  for (let k = 0; k < n; k++) {
+    for (const b of bs) {
+      if (b.gone) continue; b.x += b.vx * h; b.y += b.vy * h;
+      const sp = Math.hypot(b.vx, b.vy); if (sp > 0) { const ns = sp - DEC * h; if (ns < 3) b.vx = b.vy = 0; else { b.vx *= ns / sp; b.vy *= ns / sp; } }
+      for (const p of POCKETS) if (Math.hypot(b.x - p[0], b.y - p[1]) < 9) { b.gone = true; b.vx = b.vy = 0; break; }
+      if (b.gone) continue;
+      if (b.x < TX + BR) { b.x = TX + BR; b.vx = Math.abs(b.vx) * REST; } else if (b.x > TX + TW - BR) { b.x = TX + TW - BR; b.vx = -Math.abs(b.vx) * REST; }
+      if (b.y < TY + BR) { b.y = TY + BR; b.vy = Math.abs(b.vy) * REST; } else if (b.y > TY + BH - BR) { b.y = TY + BH - BR; b.vy = -Math.abs(b.vy) * REST; }
+    }
+    for (let i = 0; i < bs.length; i++) { const a = bs[i]; if (a.gone) continue;
+      for (let j = i + 1; j < bs.length; j++) { const c = bs[j]; if (c.gone) continue;
+        const dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy);
+        if (d > 0 && d < 2 * BR) { const nx = dx / d, ny = dy / d, o = (2 * BR - d) / 2; a.x -= nx * o; a.y -= ny * o; c.x += nx * o; c.y += ny * o;
+          const rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny; if (rv < 0) { const q = -(1.96) * rv / 2; a.vx -= q * nx; a.vy -= q * ny; c.vx += q * nx; c.vy += q * ny; } } } }
+  }
+  return bs.some(b => !b.gone && (b.vx || b.vy));
+}
+function simStep(s, dt) {
+  s.t += dt;
+  if (s.phase === 'idle') { if (s.t >= s.wait) startShot(s); }
+  else if (s.phase === 'aim') { if (s.t >= .9) { s.phase = 'pull'; s.t = 0; } }
+  else if (s.phase === 'pull') { s.cueD = s.pow * 24 * Math.min(1, s.t / .5); if (s.t >= .5) { s.phase = 'strike'; s.t = 0; s.from = s.cueD; } }
+  else if (s.phase === 'strike') { const k = Math.min(1, s.t / .11); s.cueD = s.from * (1 - k); if (k >= 1) { const c = s.balls[0]; c.vx = Math.cos(s.ang) * s.pow * MAXV; c.vy = Math.sin(s.ang) * s.pow * MAXV; s.phase = 'roll'; s.t = 0; s.cueD = 0; } }
+  else if (s.phase === 'roll') { if (!phys(s, dt) || s.t > 6) { s.balls.forEach(b => { b.vx = b.vy = 0; }); s.phase = 'idle'; s.t = 0; s.wait = rnd(1.5, 4.5); } }
+}
+const rr = (g, x, y, w, h, r, f) => { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); g.fillStyle = f; g.fill(); };
+function draw(cv, s, active, kind) {
+  const g = cv._c || (cv._c = cv.getContext('2d')); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, SW, SH); const rg = g.createLinearGradient(0, 0, 0, SH); rg.addColorStop(0, TH.room[0]); rg.addColorStop(1, TH.room[1]); g.fillStyle = rg; g.fillRect(0, 0, SW, SH);
+  rr(g, TX - 13, TY - 13, TW + 26, BH + 26, 18, '#2a1c13');
+  const gr = g.createRadialGradient(TX + TW / 2, TY + BH / 2, 10, TX + TW / 2, TY + BH / 2, TW / 1.5); const F = FELT[kind] || FELT.g; gr.addColorStop(0, F[0]); gr.addColorStop(1, F[1]);
+  rr(g, TX - 3, TY - 3, TW + 6, BH + 6, 9, gr);
+  g.fillStyle = '#070b09'; POCKETS.forEach(p => { g.beginPath(); g.arc(p[0], p[1], 8.5, 0, 7); g.fill(); });
+  s.balls.forEach(b => { if (b.gone) return;
+    g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.arc(b.x + 1.5, b.y + 2, BR, 0, 7); g.fill();
+    g.fillStyle = b.c; g.beginPath(); g.arc(b.x, b.y, BR, 0, 7); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.arc(b.x - 2, b.y - 2, 1.8, 0, 7); g.fill(); });
+  if (active && ['aim', 'pull', 'strike'].includes(s.phase)) {
+    const c = s.balls[0], a = s.ang + (s.phase === 'aim' ? Math.sin(s.t * 7) * .012 : 0), ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, d0 = BR + 3 + s.cueD;
+    const tx = c.x - ux * d0, ty = c.y - uy * d0, bx = tx - ux * 68, by = ty - uy * 68;
+    g.lineCap = 'round'; g.strokeStyle = '#d8c7a3'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(bx, by); g.stroke();
+    g.strokeStyle = '#6aa7ff'; g.lineWidth = 3; g.beginPath(); g.moveTo(tx, ty); g.lineTo(tx - ux * 3, ty - uy * 3); g.stroke();
+    g.strokeStyle = '#34463d'; g.lineWidth = 9; g.beginPath(); g.moveTo(bx - ux * 10 + nx * 17, by - uy * 10 + ny * 17); g.lineTo(bx - ux * 10 - nx * 17, by - uy * 10 - ny * 17); g.stroke();
+    g.fillStyle = '#4b6356'; g.beginPath(); g.arc(bx - ux * 19, by - uy * 19, 7.5, 0, 7); g.fill();
+    g.beginPath(); g.arc(tx - ux * 14 + nx * 2, ty - uy * 14 + ny * 2, 3.4, 0, 7); g.fill();
+  }
+}
+let last = performance.now(), acc = 0, io = null;
+function frame(now) {
+  acc += (now - last) / 1000; last = now; requestAnimationFrame(frame);
+  if (document.hidden) { acc = 0; return; } if (acc < .033) return; const dt = Math.min(.05, acc); acc = 0;      // سقف ۳۰ فریم؛ تب مخفی یا کارت خارج از دید: بدون محاسبه
+  if (!$('#home').hidden) grid.querySelectorAll('.card').forEach(c => {
+    const i = +c.dataset.i, t = S.tables[i], s = sims[i] || (sims[i] = newSim()), cv = c.querySelector('canvas'); if (cv._vis === false) return;
+    const ani = t.active && t.run && S.cfg.anim && !reduce, k = (t.active ? 1 : 0) + t.kind;
+    if (ani) simStep(s, dt); if (ani || cv._k !== k) { draw(cv, s, ani, t.kind); cv._k = k; }
+  });
+}
+
+// ===================== صفحه دوم: تنظیمات =====================
+const sEl = $('#settings'), PM = [10, 15, 20, 30, 45, 50, 60, 90, 120];
+function renderSettings() {
+  const c = S.cfg, sel = (v, o) => o.map(([k, l]) => `<option value="${k}" ${v == k ? 'selected' : ''}>${l}</option>`).join('');
+  const rows = S.log.filter(l => l.d === today()).slice().reverse().slice(0, 40);
+  sEl.innerHTML = `<p><a class="btn" href="#home">← بازگشت به سیستم‌ها</a></p>
+  <div class="box"><h2>سیستم‌ها و اندازه</h2><div class="row">
+    <label>تعداد سیستم‌ها<input id="cn" type="text" inputmode="decimal" min="1" max="20" value="${c.n}"></label>
+    <label>اندازه کارت سیستم: <span id="cwl">${fa(c.w)}</span><input id="cw" type="range" min="240" max="520" step="10" value="${c.w}"></label>
+    <label>اندازه عدد تایمر: <span id="tsl">${fa(c.ts)}٪</span><input id="ts" type="range" min="60" max="160" step="5" value="${c.ts}"></label></div>
+    <div class="row"><label class="inl"><input type="checkbox" id="snd" ${c.sound ? 'checked' : ''}> صدا هنگام تمام شدن زمان</label><label class="inl"><input type="checkbox" id="anm" ${c.anim ? 'checked' : ''}> انیمیشن بازیکن</label></div></div>
+  <div class="box"><h2>برند گیم‌نت</h2><div class="row"><label>نام گیم‌نت<input data-c="name" value="${esc(c.name)}" maxlength="30"></label><label>لوگو (ایموجی)<input data-c="logo" value="${esc(c.logo)}" maxlength="4" style="width:90px"></label><label>شعار زیر نام<input data-c="slogan" value="${esc(c.slogan)}" maxlength="40"></label></div></div>
+  <div class="box"><h2>آهنگ پایان زمان</h2><div class="row"><label>آهنگ<select id="melsel"><option value="rand" ${c.mel === 'rand' ? 'selected' : ''}>تصادفی (هر بار یکی)</option>${MEL.map((m, i) => `<option value="${i}" ${c.mel == i ? 'selected' : ''}>${m.n}</option>`).join('')}</select></label><label>بلندی صدا<input id="vol" type="range" min="10" max="100" value="${c.vol}"></label></div>
+    <div class="row">${MEL.map((m, i) => `<button class="btn" data-pm="${i}">▶ ${m.n}</button>`).join('')}</div></div>
+  <div class="box"><h2>قیمت</h2><div class="row"><label>قیمت پیش‌فرض یک ساعت (تومان)<input id="cp" type="text" inputmode="decimal" min="0" step="1000" value="${c.price}"></label>
+    <button class="btn" id="allp">همه سیستم‌ها قیمت پیش‌فرض بگیرند</button></div>
+    <div class="row"><label>گرد کردن مبلغ<select id="cs">${sel(c.step, [[0, 'بدون گرد کردن'], [500, 'به ۵۰۰ تومان'], [1000, 'به ۱ هزار تومان'], [5000, 'به ۵ هزار تومان'], [10000, 'به ۱۰ هزار تومان']])}</select></label>
+    <label>نوع گرد کردن<select id="cmd">${sel(c.mode, [['near', 'نزدیک‌ترین'], ['up', 'رو به بالا']])}</select></label>
+</div>
+    <p class="mut">قیمت هر مدت به‌نسبت زمان حساب می‌شود: قیمت ساعتی × (دقیقه ÷ ۶۰).</p>
+    <div class="prev" id="prev"></div>
+    <div class="row"><label>محاسبه برای مدت دلخواه (دقیقه)<input id="pm" type="text" inputmode="decimal" min="0" value="50" style="width:140px"></label><b id="pmr" style="color:var(--g)"></b></div></div>
+  <div class="box"><h2>آیتم‌های سفارش (خوراکی و نوشیدنی کنار بازی)</h2><p class="mut">نوشابه، چیپس، انرژی‌زا و هر چیز دیگری که مشتری سفارش می‌دهد. تغییر قیمت روی سفارش‌های قبلی اثر نمی‌گذارد.</p>
+    ${S.items.map((x, i) => `<div class="row"><label>نام<input data-it="name" data-i="${i}" value="${esc(x.name)}"></label><label>قیمت (تومان)<input data-it="price" data-i="${i}" type="text" inputmode="decimal" min="0" step="1000" value="${x.price}"></label><button class="btn d" data-delit="${i}">حذف</button></div>`).join('')}
+    <button class="btn" id="addit">＋ افزودن آیتم</button></div>
+  <div class="box"><h2>نام، رنگ پارچه و قیمت هر سیستم</h2><p class="mut">اگر قیمت میزی خالی یا صفر باشد، قیمت پیش‌فرض را می‌گیرد.</p><div class="trs">
+    ${S.tables.map((t, i) => `<label>نام سیستم ${fa(i + 1)}<input data-f="name" data-i="${i}" value="${esc(t.name)}"></label><label>رنگ پارچه<select data-f="kind" data-i="${i}"><option value="g" ${t.kind === 'g' ? 'selected' : ''}>سبز (کلاسیک)</option><option value="b" ${t.kind === 'b' ? 'selected' : ''}>آبی</option><option value="r" ${t.kind === 'r' ? 'selected' : ''}>قرمز</option></select></label><label>قیمت ساعتی<input data-f="price" data-i="${i}" type="text" inputmode="decimal" min="0" step="1000" placeholder="${c.price}" value="${t.price || ''}"></label>`).join('')}</div></div>
+  <div class="box"><h2>بازی‌های امروز</h2><div class="scroll"><table><tr><th>ساعت</th><th>سیستم</th><th>مدت</th><th>آیتم‌ها</th><th>مبلغ</th></tr>
+    ${rows.map(l => `<tr><td>${new Date(l.t).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(l.name)}</td><td dir="ltr">${hms(l.ms)}</td><td>${esc(itemsText(l.items || []))}</td><td>${money(l.amount)}</td></tr>`).join('') || '<tr><td colspan="5" class="mut">هنوز بازی‌ای ثبت نشده.</td></tr>'}</table></div>
+    <p class="mut" id="stinfo">خریدهای ثبت‌شده: <b>${fa(S.buy.log.length)}</b>${(navigator.storage && navigator.storage.estimate && navigator.storage.estimate().then(q => { const el = $('#stinfo'); if (el) el.innerHTML += ' · فضای مصرفی: <b>' + fa((q.usage / 1048576).toFixed(1)) + ' مگابایت</b>'; }), '')}</p><p class="mut">تعداد رکوردهای ذخیره‌شده: <b>${fa(S.log.length)}</b> · محل ذخیره: ${db ? 'IndexedDB (بدون سقف عملی)' : 'localStorage (محدود)'}</p>
+    <div class="row"><a class="btn p" href="#reports">📊 گزارش ماهانه و سالانه</a><button class="btn d" id="clr">پاک کردن همه گزارش‌ها</button><button class="btn" id="exp">دانلود نسخه پشتیبان</button><label class="btn">بازیابی پشتیبان<input id="imp" type="file" accept=".json" hidden></label></div></div>
+  <p><a class="btn p" href="#home">← بازگشت به سیستم‌ها</a></p>`;
+  preview();
+}
+function preview() {
+  $('#prev').innerHTML = PM.map(m => `<div>${fa(m)} دقیقه: <b>${money(cost(m * 60000, S.cfg.price))}</b></div>`).join('');
+  $('#pmr').textContent = money(cost((+$('#pm').value || 0) * 60000, S.cfg.price)) + ' تومان';
+}
+sEl.addEventListener('input', e => {
+  const x = e.target, c = S.cfg;
+  if (x.dataset.c) { c[x.dataset.c] = x.value; applyCfg(); }
+  else if (x.dataset.it) { const it = S.items[+x.dataset.i]; it[x.dataset.it] = x.dataset.it === 'price' ? Math.max(0, +x.value || 0) : x.value; }
+  else if (x.dataset.f) { const t = S.tables[+x.dataset.i]; t[x.dataset.f] = x.dataset.f === 'price' ? Math.max(0, +x.value || 0) : x.value; }
+  else if (x.id === 'cp') c.price = Math.max(0, +x.value || 0); else if (x.id === 'vol') c.vol = +x.value; else if (x.id === 'melsel') c.mel = x.value;
+  else if (x.id === 'cw') { c.w = +x.value; $('#cwl').textContent = fa(c.w); applyCfg(); }
+  else if (x.id === 'ts') { c.ts = +x.value; $('#tsl').textContent = fa(c.ts) + '٪'; applyCfg(); }
+  else if (x.id === 'cs') c.step = +x.value; else if (x.id === 'cmd') c.mode = x.value;
+  else if (x.id === 'snd') c.sound = x.checked; else if (x.id === 'anm') c.anim = x.checked;
+  save(); preview();
+});
+sEl.addEventListener('change', e => {
+  const x = e.target;
+  if (x.id === 'cn') {
+    const v = Math.max(1, Math.min(20, parseInt(x.value) || S.cfg.n));
+    if (S.tables.slice(v).some(t => t.active)) { alert('اول بازی سیستم‌های آخر را پایان دهید.'); x.value = S.cfg.n; return; }
+    S.cfg.n = v; S.tables = S.tables.slice(0, v); while (S.tables.length < v) S.tables.push(blank(S.tables.length)); sims.length = v; save(); renderSettings();
+  }
+  if (x.id === 'imp' && x.files[0]) { const r = new FileReader(); r.onload = () => { try { const j = JSON.parse(r.result); if (!j.cfg || !j.tables) throw 0; S = norm(j); cfix(); lastLog = ''; flush().then(() => location.reload()); } catch (er) { alert('فایل پشتیبان معتبر نیست.'); } }; r.readAsText(x.files[0]); }
+});
+sEl.addEventListener('click', e => {
+  const id = e.target.id, th = e.target.closest('[data-th]'), pm = e.target.closest('[data-pm]');
+  if (th) { S.cfg.theme = th.dataset.th; applyCfg(); save(); renderSettings(); }
+  if (pm) { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); } catch (er) {} if (prevM) { try { prevM.g.gain.value = 0; prevM.o.forEach(o => { try { o.stop(); } catch (er) {} }); } catch (er) {} } prevM = playMel(+pm.dataset.pm, 4); }
+  if (e.target.dataset.delit !== undefined) { S.items.splice(+e.target.dataset.delit, 1); save(); renderSettings(); }
+  if (id === 'addit') { S.items.push({ name: 'آیتم جدید', price: 0 }); save(); renderSettings(); }
+  if (id === 'allp') { S.tables.forEach(t => t.price = 0); save(); renderSettings(); }
+  if (id === 'clr' && confirm('همه گزارش‌ها (امروز، ماهانه و سالانه) پاک می‌شود. مطمئن هستید؟')) { S.log = []; save(); renderSettings(); }
+  if (id === 'exp') doBackup();
+});
+
+// ===================== گزارش ماهانه و سالانه (تاریخ شمسی) =====================
+const rEl = $('#reports'), MN = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+let rep = { y: 0, m: 0 };                                   // m = 0 یعنی کل سال
+function jal(t) {                                           // تبدیل میلادی به شمسی → [سال، ماه، روز]
+  const d = new Date(t), gy = d.getFullYear(), gm = d.getMonth() + 1, gd = d.getDate(), g = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334], gy2 = gm > 2 ? gy + 1 : gy;
+  let days = 355666 + 365 * gy + Math.floor((gy2 + 3) / 4) - Math.floor((gy2 + 99) / 100) + Math.floor((gy2 + 399) / 400) + gd + g[gm - 1];
+  let jy = -1595 + 33 * Math.floor(days / 12053); days %= 12053; jy += 4 * Math.floor(days / 1461); days %= 1461;
+  if (days > 365) { jy += Math.floor((days - 1) / 365); days = (days - 1) % 365; }
+  return days < 186 ? [jy, 1 + Math.floor(days / 31), 1 + days % 31] : [jy, 7 + Math.floor((days - 186) / 30), 1 + (days - 186) % 30];
+}
+const sumOf = a => { const sum = a.reduce((x, l) => x + l.amount, 0), ia = a.reduce((x, l) => x + Math.min(l.ia || 0, l.amount), 0); return { n: a.filter(l => l.ms > 0).length, sum, ia, gm: sum - ia, ms: a.reduce((x, l) => x + l.ms, 0) }; };   // gm = درآمد بازی، ia = درآمد آیتم‌های کافه
+const hrs = ms => fa((ms / 3600000).toFixed(1).replace('.', '٫'));
+const jc = new WeakMap();
+function repSel() {
+  const L = S.log.map(l => ({ ...l, j: jc.get(l) || (jc.set(l, jal(l.t)), jc.get(l)) })), nowY = jal(Date.now())[0];
+  const years = [...new Set([nowY, ...L.map(l => l.j[0])])].sort((a, b) => b - a); if (!years.includes(rep.y)) rep.y = nowY;
+  const inY = L.filter(l => l.j[0] === rep.y); return { years, inY, sel: rep.m ? inY.filter(l => l.j[1] === rep.m) : inY };
+}
+function renderReports() {
+  const { years, inY, sel } = repSel(), t = sumOf(sel); let rows;
+  if (!rep.m) rows = Array.from({ length: 12 }, (_, i) => ({ k: i + 1, lab: MN[i], short: fa(i + 1), ...sumOf(inY.filter(l => l.j[1] === i + 1)) }));
+  else { const mx = Math.max(rep.m <= 6 ? 31 : rep.m <= 11 ? 30 : 29, ...sel.map(l => l.j[2])); rows = Array.from({ length: mx }, (_, i) => ({ k: i + 1, lab: fa(i + 1), short: fa(i + 1), ...sumOf(sel.filter(l => l.j[2] === i + 1)) })); }
+  const top = Math.max(1, ...rows.map(r => r.sum)), title = rep.m ? `${MN[rep.m - 1]} ${fa(rep.y)}` : `سال ${fa(rep.y)}`, ic = {};
+  sel.forEach(l => (l.items || []).forEach(x => { const o = ic[x.n] || (ic[x.n] = { q: 0, a: 0 }); o.q += x.q; o.a += x.p * x.q; }));
+  const best = Object.entries(ic).sort((a, b) => b[1].a - a[1].a);
+  const td = sumOf(S.log.filter(l => l.d === today()));
+  rEl.innerHTML = `<p><a class="btn p" href="#home">← بازگشت به سیستم‌ها</a></p>
+  <div class="box"><h2>امروز</h2><div class="stats"><div class="stat">درآمد امروز<b>${money(td.sum)} تومان</b></div><div class="stat">بازی<b>${money(td.gm)} تومان</b></div><div class="stat">سفارش‌ها<b>${money(td.ia)} تومان</b></div><div class="stat">جلسه‌های امروز<b>${fa(td.n)}</b></div></div></div>
+  <div class="box"><h2>گزارش درآمد: ${title}</h2>
+    <div class="row"><label>سال<select id="ry">${years.map(y => `<option value="${y}" ${y === rep.y ? 'selected' : ''}>${fa(y)}</option>`).join('')}</select></label>
+    <label>دوره<select id="rm"><option value="0">کل سال (ماه به ماه)</option>${MN.map((n, i) => `<option value="${i + 1}" ${rep.m === i + 1 ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
+    <button class="btn" id="csv">دانلود CSV (اکسل)</button></div>
+    <div class="stats"><div class="stat">درآمد کل<b>${money(t.sum)} تومان</b></div><div class="stat">درآمد بازی<b>${money(t.gm)} تومان</b></div><div class="stat">درآمد سفارش‌ها<b>${money(t.ia)} تومان</b></div>
+    <div class="stat">تعداد بازی<b>${fa(t.n)}</b></div><div class="stat">مجموع ساعت بازی<b>${hrs(t.ms)}</b></div><div class="stat">میانگین هر بازی<b>${t.n ? money(t.gm / t.n) : '۰'} تومان</b></div></div></div>
+  <div class="box"><h2>نمودار ${rep.m ? 'روزانه' : 'ماهانه'} (درآمد کل)</h2><div class="chart">${rows.map(r => `<${rep.m ? 'div' : 'button'} class="col" ${rep.m ? '' : `data-m="${r.k}"`} title="${r.lab}: ${money(r.sum)} تومان"><i style="height:${r.sum ? Math.max(2, r.sum / top * 100) : 0}%"></i><span>${r.short}</span></${rep.m ? 'div' : 'button'}>`).join('')}</div>
+    <p class="mut">${rep.m ? 'روزهای ماه' : 'برای دیدن روزهای هر ماه روی ستون آن بزنید.'}</p></div>
+  <div class="box scroll"><table><thead><tr><th>${rep.m ? 'روز' : 'ماه'}</th><th>درآمد کل</th><th>بازی</th><th>سفارش‌ها</th><th>تعداد بازی</th><th>ساعت بازی</th><th>میانگین هر بازی</th>${rep.m ? '' : '<th></th>'}</tr></thead><tbody>
+    ${rows.map(r => `<tr><td>${r.lab}</td><td>${money(r.sum)}</td><td>${money(r.gm)}</td><td>${money(r.ia)}</td><td>${fa(r.n)}</td><td>${hrs(r.ms)}</td><td>${r.n ? money(r.gm / r.n) : '-'}</td>${rep.m ? '' : `<td>${r.sum ? `<button class="btn" data-m="${r.k}">روزها</button>` : ''}</td>`}</tr>`).join('')}</tbody>
+    <tfoot><tr><td>جمع</td><td>${money(t.sum)}</td><td>${money(t.gm)}</td><td>${money(t.ia)}</td><td>${fa(t.n)}</td><td>${hrs(t.ms)}</td><td>${t.n ? money(t.gm / t.n) : '-'}</td>${rep.m ? '' : '<td></td>'}</tr></tfoot></table></div>
+  ${best.length ? `<div class="box scroll"><h2>پرفروش‌ترین سفارش‌ها</h2><table><thead><tr><th>آیتم</th><th>تعداد</th><th>مبلغ فروش</th></tr></thead><tbody>${best.map(([n, o]) => `<tr><td>${esc(n)}</td><td>${fa(o.q)}</td><td>${money(o.a)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+rEl.addEventListener('change', e => { if (e.target.id === 'ry') rep.y = +e.target.value; if (e.target.id === 'rm') rep.m = +e.target.value; renderReports(); });
+rEl.addEventListener('click', e => {
+  const b = e.target.closest('[data-m]'); if (b) { rep.m = +b.dataset.m; renderReports(); scrollTo(0, 0); }
+  if (e.target.id === 'csv') {
+    const q = x => `"${String(x).replace(/"/g, '""')}"`;
+    const rows = repSel().sel.slice().sort((a, b) => a.t - b.t).map(l => { const ia = Math.min(l.ia || 0, l.amount); return [l.j.join('/'), new Date(l.t).toTimeString().slice(0, 5), q(l.name), Math.round(l.ms / 60000), l.amount, l.amount - ia, ia, q((l.items || []).map(x => x.n + '×' + x.q).join(' + '))].join(','); });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + ['تاریخ شمسی,ساعت,سیستم,مدت (دقیقه),مبلغ کل (تومان),مبلغ بازی,مبلغ آیتم‌ها,آیتم‌ها', ...rows].join('\r\n')], { type: 'text/csv;charset=utf-8' }));
+    a.download = `billiard-income-${rep.y}${rep.m ? '-' + p2(rep.m) : ''}.csv`; a.click();
+  }
+});
+
+// ===================== بخش خریدها (حسابداری خرید): ثبت، گزارش روزانه/هفتگی/ماهانه/سالانه و مقایسه با دوره قبل =====================
+const MON = ['فروردین', 'اردیبهشت', 'خرداد', 'تیر', 'مرداد', 'شهریور', 'مهر', 'آبان', 'آذر', 'دی', 'بهمن', 'اسفند'];
+function j2g(jy, jm, jd) {
+  jy -= 979; jm -= 1; jd -= 1; let n = 365 * jy + Math.floor(jy / 33) * 8 + Math.floor((jy % 33 + 3) / 4); for (let i = 0; i < jm; i++) n += i < 6 ? 31 : 30; n += jd; let g = n + 79, gy = 1600 + 400 * Math.floor(g / 146097), leap = true; g %= 146097;
+  if (g >= 36525) { g--; gy += 100 * Math.floor(g / 36524); g %= 36524; if (g >= 365) g++; else leap = false; } gy += 4 * Math.floor(g / 1461); g %= 1461; if (g >= 366) { leap = false; g--; gy += Math.floor(g / 365); g %= 365; }
+  const md = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]; let gm = 0; while (g >= md[gm]) g -= md[gm++]; return [gy, gm + 1, g + 1];
+}
+const iso = a => a[0] + '-' + String(a[1]).padStart(2, '0') + '-' + String(a[2]).padStart(2, '0');
+const addDays = (d, n) => { const x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.toLocaleDateString('en-CA'); };
+const jd2 = d => jal(new Date(d + 'T12:00:00').getTime()), jtxt = d => { const [y, m, dd] = jd2(d); return fa(dd) + ' ' + MON[m - 1] + ' ' + fa(y); };
+const buy = { tab: 'add', rg: 'month', from: today(), to: today() };
+const DEFBUY = () => ({
+  cats: ['مواد کافه', 'تجهیزات گیم‌نت', 'تأسیسات و تعمیرات', 'سایر'],
+  items: [['شیر', 'لیتر', 'مواد کافه'], ['قهوه', 'کیلو', 'مواد کافه'], ['چای', 'کیلو', 'مواد کافه'], ['شکر', 'کیلو', 'مواد کافه'], ['نوشابه', 'عدد', 'مواد کافه'], ['آب معدنی', 'عدد', 'مواد کافه'], ['توپ گیم‌نت', 'ست', 'تجهیزات گیم‌نت'], ['گچ چوب', 'عدد', 'تجهیزات گیم‌نت'], ['نوک چوب', 'عدد', 'تجهیزات گیم‌نت'], ['پارچه سیستم', 'متر', 'تجهیزات گیم‌نت']].map(([name, unit, cat]) => ({ name, unit, cat, price: 0 })), log: []
+});
+function range(k, F = buy.from, T = buy.to) {
+  const td = today(), [jy, jm] = jd2(td), mR = (y, m) => [iso(j2g(y, m, 1)), addDays(iso(j2g(m === 12 ? y + 1 : y, m === 12 ? 1 : m + 1, 1)), -1)];
+  if (k === 'today') return [td, td, addDays(td, -1), addDays(td, -1)]; if (k === 'yest') { const y = addDays(td, -1); return [y, y, addDays(y, -1), addDays(y, -1)]; }
+  if (k === 'week' || k === 'pweek') { let st = addDays(td, -((new Date(td + 'T12:00:00').getDay() + 1) % 7)); if (k === 'pweek') st = addDays(st, -7); return [st, addDays(st, 6), addDays(st, -7), addDays(st, -1)]; }
+  if (k === 'month' || k === 'pmonth') { let y = jy, m = jm; if (k === 'pmonth') { m--; if (!m) { m = 12; y--; } } let py = y, pm = m - 1; if (!pm) { pm = 12; py--; } return [...mR(y, m), ...mR(py, pm)]; }
+  if (k === 'year' || k === 'pyear') { const y = k === 'year' ? jy : jy - 1; return [iso(j2g(y, 1, 1)), addDays(iso(j2g(y + 1, 1, 1)), -1), iso(j2g(y - 1, 1, 1)), addDays(iso(j2g(y, 1, 1)), -1)]; }
+  const f = F <= T ? F : T, t = F <= T ? T : F, n = Math.round((new Date(t) - new Date(f)) / 864e5) + 1; return [f, t, addDays(f, -n), addDays(f, -1)];
+}
+const RG = [['today', 'امروز'], ['yest', 'دیروز'], ['week', 'این هفته'], ['pweek', 'هفته قبل'], ['month', 'این ماه'], ['pmonth', 'ماه قبل'], ['year', 'امسال'], ['pyear', 'پارسال'], ['custom', 'بازه دلخواه']];
+const pct = (a, b) => b ? Math.round((a - b) / b * 100) : (a ? null : 0);
+const chg = (a, b) => { const p = pct(a, b); return p === null ? '<span class="chg up">جدید</span>' : !p ? '<span class="chg">—</span>' : `<span class="chg ${p > 0 ? 'up' : 'dn'}">${p > 0 ? '▲' : '▼'} ${fa(Math.abs(p))}٪</span>`; };
+const agg = list => { const m = {}; list.forEach(l => { const k = l.name + '|' + l.unit, o = m[k] || (m[k] = { name: l.name, unit: l.unit, cat: l.cat, q: 0, tot: 0 }); o.q += l.q; o.tot += l.total; }); return m; };
+const dIn = (p, d) => { const [y, m, dd] = jd2(d); return `<span class="dtr"><input id="${p}y" type="text" inputmode="decimal" value="${y}" style="width:78px"><input id="${p}m" type="text" inputmode="decimal" min="1" max="12" value="${m}" style="width:60px"><input id="${p}d" type="text" inputmode="decimal" min="1" max="31" value="${dd}" style="width:60px"></span>`; };
+const rdD = p => iso(j2g(+$('#' + p + 'y').value || 1405, Math.min(12, Math.max(1, +$('#' + p + 'm').value || 1)), Math.min(31, Math.max(1, +$('#' + p + 'd').value || 1))));
+const fnum = n => fa((Math.round(n * 100) / 100).toString());
+function renderBuy() {
+  const el = $('#buy'); S.buy = S.buy || DEFBUY();
+  el.innerHTML = `<div class="tabs">${[['add', '➕ ثبت خرید'], ['rep', '📈 گزارش خرید'], ['set', '⚙ تنظیمات خرید'], ['stk', '📦 موجودی و فهرست خرید']].map(([k, n]) => `<button class="btn ${buy.tab === k ? 'p' : ''}" data-bt="${k}">${n}</button>`).join('')}</div><div class="bwrap" id="bbody"></div>`;
+  ({ add: buyAdd, rep: buyRep, set: buySet, stk: buyStk })[buy.tab]();
+}
+function buyAdd() {
+  const B = S.buy, recent = [...B.log].sort((a, b) => b.d.localeCompare(a.d) || b.t - a.t).slice(0, 15);
+  $('#bbody').innerHTML = `<div class="box"><h2>ثبت خرید جدید</h2><p class="mut">فقط نام کالا و مقدار لازم است؛ بقیه اختیاری است.</p>
+  <div class="fgrid"><label class="req">کالا<select id="bi"><option value="-1">— کالای جدید (نام دلخواه) —</option>${B.items.map((x, i) => `<option value="${i}">${esc(x.name)} (${esc(x.unit)})</option>`).join('')}</select></label><label class="req" id="pnl">نام کالا<input id="pn" maxlength="40" placeholder="مثلاً شیر"></label></div>
+  <div class="fgrid"><label class="req">مقدار<input id="bq" inputmode="decimal" placeholder="مثلاً ۲۰"></label><label>واحد<input id="bu" list="bul" value="عدد"></label><label>قیمت واحد (تومان)<input id="bp" inputmode="decimal" placeholder="اختیاری"></label></div>
+  <datalist id="bul"><option>عدد<option>کیلو<option>لیتر<option>ست<option>متر<option>بسته<option>کارتن</datalist>
+  <details class="more"><summary>اطلاعات بیشتر (اختیاری): دسته، تاریخ، توضیح</summary><div class="fgrid"><label>دسته<select id="bc">${B.cats.map(c => `<option>${esc(c)}</option>`).join('')}</select></label><label>تاریخ خرید (پیش‌فرض: امروز)${dIn('b', today())}</label><label>توضیح / فروشنده<input id="bs" maxlength="60"></label></div></details>
+  <div class="subm"><b id="btot">جمع: ۰ تومان</b><button class="btn p big" id="badd">✓ ثبت خرید</button></div></div>
+  <div class="box"><h2>آخرین خریدها</h2>${recent.length ? `<div class="tw"><table class="bt"><tr><th>تاریخ</th><th>کالا</th><th>مقدار</th><th>قیمت واحد</th><th>جمع</th><th></th></tr>${recent.map(l => `<tr><td>${jtxt(l.d)}</td><td>${esc(l.name)}</td><td>${fnum(l.q)} ${esc(l.unit)}</td><td>${money(l.price)}</td><td><b>${money(l.total)}</b></td><td><button class="btn" data-bdel="${l.t}">حذف</button></td></tr>`).join('')}</table></div>` : '<p class="mut">هنوز خریدی ثبت نشده است.</p>'}</div>`;
+}
+function buyRep() {
+  const [a, b, pa, pb] = range(buy.rg), B = S.buy, L = B.log.filter(l => l.d >= a && l.d <= b), P = B.log.filter(l => l.d >= pa && l.d <= pb), tot = L.reduce((x, l) => x + l.total, 0), ptot = P.reduce((x, l) => x + l.total, 0);
+  const rev = S.log.filter(l => l.d >= a && l.d <= b).reduce((x, l) => x + l.amount, 0), net = rev - tot, A = agg(L), PA = agg(P), keys = [...new Set([...Object.keys(A), ...Object.keys(PA)])].map(k => ({ k, n: A[k] || { ...PA[k], q: 0, tot: 0 }, p: PA[k] || { q: 0, tot: 0 } })).sort((x, y) => y.n.tot - x.n.tot);
+  const cats = {}; L.forEach(l => { cats[l.cat] = (cats[l.cat] || 0) + l.total; }); const days = Math.round((new Date(b) - new Date(a)) / 864e5) + 1, bk = {};
+  L.forEach(l => { const key = days > 62 ? jd2(l.d)[0] + '/' + String(jd2(l.d)[1]).padStart(2, '0') : l.d; bk[key] = (bk[key] || 0) + l.total; }); const bkk = Object.keys(bk).sort(), mx = Math.max(1, ...Object.values(bk));
+  const ups = keys.filter(x => x.p.tot > 0 && x.n.tot > 0).map(x => ({ x, p: pct(x.n.tot, x.p.tot) })).sort((m, n) => n.p - m.p), up = ups[0], dn = ups[ups.length - 1];
+  $('#bbody').innerHTML = `<div class="box"><div class="row">${RG.map(([k, n]) => `<button class="btn ${buy.rg === k ? 'p' : ''}" data-rg="${k}">${n}</button>`).join('')}</div>${buy.rg === 'custom' ? `<div class="row"><label>از${dIn('f', buy.from)}</label><label>تا${dIn('t', buy.to)}</label><button class="btn p" id="bapply">نمایش</button></div>` : ''}<p class="mut">بازه: ${jtxt(a)} تا ${jtxt(b)} · مقایسه با ${jtxt(pa)} تا ${jtxt(pb)}</p></div>
+  <div class="stats"><div class="stat">تعداد ثبت‌ها<b>${fa(L.length)}</b></div><div class="stat">درآمد فروش (سیستم‌ها و سفارش)<b>${money(rev)} تومان</b></div></div>
+  ${(up && up.p > 0) || (dn && dn.p < 0) ? `<div class="box"><p>📌 ${up && up.p > 0 ? `بیشترین افزایش خرید: <b>${esc(up.x.n.name)}</b> ${chg(up.x.n.tot, up.x.p.tot)}` : ''} ${dn && dn.p < 0 ? ` · بیشترین کاهش: <b>${esc(dn.x.n.name)}</b> ${chg(dn.x.n.tot, dn.x.p.tot)}` : ''}</p></div>` : ''}
+  ${bkk.length ? `<div class="box"><h2>روند خرید</h2><div class="bars">${bkk.map(k => `<i title="${k}: ${money(bk[k])}" style="height:${bk[k] / mx * 100}%"></i>`).join('')}</div></div>` : ''}
+  <div class="box"><h2>به تفکیک دسته</h2>${Object.keys(cats).length ? Object.entries(cats).sort((x, y) => y[1] - x[1]).map(([c, v]) => `<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${esc(c)}</span><b>${money(v)} تومان · ${fa(Math.round(v / tot * 100))}٪</b></div><div class="cbar"><i style="width:${v / tot * 100}%"></i></div></div>`).join('') : '<p class="mut">در این بازه خریدی نیست.</p>'}</div>
+  <div class="box"><h2>به تفکیک کالا (مقایسه با دوره قبل)</h2>${keys.length ? `<div style="overflow-x:auto"><table class="bt"><tr><th>کالا</th><th>مقدار</th><th>مبلغ</th><th>میانگین قیمت واحد</th><th>تغییر مقدار</th><th>تغییر مبلغ</th><th>تغییر قیمت واحد</th></tr>${keys.map(({ n, p }) => { const up1 = n.q ? n.tot / n.q : 0, pp = p.q ? p.tot / p.q : 0; return `<tr><td>${esc(n.name)}</td><td>${fnum(n.q)} ${esc(n.unit)}</td><td><b>${money(n.tot)}</b></td><td>${money(up1)}</td><td>${chg(n.q, p.q)}</td><td>${chg(n.tot, p.tot)}</td><td>${n.q && p.q ? chg(up1, pp) : '—'}</td></tr>`; }).join('')}</table></div><div class="row"><button class="btn" id="bcsv">⬇ دانلود CSV این بازه</button></div>` : '<p class="mut">داده‌ای نیست.</p>'}</div>`;
+  buy.cur = L; $('#bbody').insertAdjacentHTML('beforeend', pagedList(L));
+}
+function buySet() {
+  const B = S.buy;
+  $('#bbody').innerHTML = `<div class="box"><h2>دسته‌های خرید</h2>${B.cats.map((c, i) => `<div class="row"><input data-bcat="${i}" value="${esc(c)}"><button class="btn" data-bcd="${i}">حذف</button></div>`).join('')}<button class="btn" id="bcadd">＋ دسته جدید</button></div>
+  <div class="box"><h2>فهرست کالاها (قیمت پیش‌فرض و واحد)</h2><p class="mut">با انتخاب کالا هنگام ثبت خرید، واحد و قیمت خودکار پر می‌شود.</p>${B.items.map((x, i) => `<div class="row"><input data-bf="name" data-i="${i}" value="${esc(x.name)}" placeholder="نام"><input data-bf="unit" data-i="${i}" value="${esc(x.unit)}" style="width:80px"><select data-bf="cat" data-i="${i}">${B.cats.map(c => `<option ${c === x.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select><input data-bf="price" data-i="${i}" type="text" inputmode="decimal" min="0" value="${x.price}" style="width:120px"><button class="btn" data-bid="${i}">حذف</button></div>`).join('')}<button class="btn" id="biadd">＋ کالای جدید</button></div>`;
+}
+function pagerHtml(pg, n, per, key) { const pages = Math.ceil(n / per); return pages <= 1 ? '' : `<div class="row" style="justify-content:center"><button class="btn" data-${key}="${Math.max(0, pg - 1)}">‹ قبلی</button><span class="mut">صفحه ${fa(pg + 1)} از ${fa(pages)}</span><button class="btn" data-${key}="${Math.min(pages - 1, pg + 1)}">بعدی ›</button></div>`; }
+function pagedList(L) {
+  const per = 15, pg = Math.min(buy.pg || 0, Math.max(0, Math.ceil(L.length / per) - 1)), rows = [...L].sort((x, y) => y.d.localeCompare(x.d) || y.t - x.t).slice(pg * per, pg * per + per);
+  return `<div class="box"><h2>جزئیات خریدها (${fa(L.length)})</h2>${rows.length ? `<div class="tw"><table class="bt"><tr><th>تاریخ</th><th>کالا</th><th>مقدار</th><th>قیمت واحد</th><th>جمع</th><th>توضیح</th></tr>${rows.map(l => `<tr><td>${jtxt(l.d)}</td><td>${esc(l.name)}</td><td>${fnum(l.q)} ${esc(l.unit)}</td><td>${money(l.price)}</td><td><b>${money(l.total)}</b></td><td>${esc(l.note || '')}</td></tr>`).join('')}</table></div>${pagerHtml(pg, L.length, per, 'bpg')}` : '<p class="mut">—</p>'}</div>`;
+}
+function toast(m, bad) { let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; document.body.appendChild(t); } t.textContent = m; t.className = 'show' + (bad ? ' bad' : ''); clearTimeout(t._h); t._h = setTimeout(() => { t.className = ''; }, 2400); }
+document.addEventListener('input', e => { const t = e.target; if (t.matches && t.matches('[inputmode=decimal],[inputmode=numeric]')) { const v = t.value.replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g, '.').replace(/[٬،,]/g, ''); if (v !== t.value) t.value = v; } }, true);   // ارقام فارسی/عربی خودکار به انگلیسی
+const buyEl = $('#buy');
+buyEl.addEventListener('click', e => {
+  const t = e.target, B = S.buy; let r = 0;
+  if (t.dataset.bt) { buy.tab = t.dataset.bt; return renderBuy(); }
+  if (t.dataset.rg) { buy.rg = t.dataset.rg; buy.pg = 0; return renderBuy(); } if (t.dataset.bpg) { buy.pg = +t.dataset.bpg; return renderBuy(); }
+  if (t.id === 'bapply') { buy.from = rdD('f'); buy.to = rdD('t'); return renderBuy(); }
+  if (t.dataset.bdel) { if (!confirm('این خرید حذف شود؟')) return; B.log = B.log.filter(l => l.t !== +t.dataset.bdel); save(); return renderBuy(); }
+  if (t.dataset.bcd) { B.cats.splice(+t.dataset.bcd, 1); r = 1; } if (t.id === 'bcadd') { B.cats.push('دسته جدید'); r = 1; }
+  if (t.dataset.bid) { B.items.splice(+t.dataset.bid, 1); r = 1; } if (t.id === 'biadd') { B.items.push({ name: 'کالای جدید', unit: 'عدد', cat: B.cats[0] || '', price: 0 }); r = 1; }
+  if (r) { save(); return renderBuy(); }
+  if (t.id === 'bcsv') { const rows = [['تاریخ شمسی', 'تاریخ میلادی', 'دسته', 'کالا', 'واحد', 'مقدار', 'قیمت واحد', 'جمع', 'توضیح'], ...buy.cur.map(l => [jtxt(l.d), l.d, l.cat, l.name, l.unit, l.q, l.price, l.total, l.note || ''])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'purchases-' + today() + '.csv'; a.click(); }
+  if (t.id === 'badd') {
+    const i = +$('#bi').value, name = (i >= 0 ? B.items[i].name : $('#pn').value.trim()), q = parseFloat($('#bq').value), p = parseFloat($('#bp').value) || 0; if (!name) { toast('نام کالا را وارد کنید', 1); return ($('#bi').value === '-1' ? $('#pn') : $('#bi')).focus(); } if (!(q > 0)) { toast('مقدار را وارد کنید', 1); return $('#bq').focus(); }
+    const l = { t: Date.now(), d: rdD('b'), name, unit: $('#bu').value.trim() || 'عدد', cat: $('#bc').value, q, price: p, total: Math.round(q * p), note: $('#bs').value.trim() };
+    if (i < 0 && !B.items.some(x => x.name === name)) B.items.push({ name, unit: l.unit, cat: l.cat, price: p }); B.log.push(l); save(); renderBuy(); toast('✓ ثبت شد: ' + name + ' · ' + money(l.total) + ' تومان');
+  }
+});
+buyEl.addEventListener('input', e => {
+  const t = e.target, B = S.buy;
+  if (t.id === 'bi') { const i = +t.value, x = B.items[i]; $('#pnl').hidden = i >= 0; if (x) { $('#bu').value = x.unit; $('#bc').value = x.cat; $('#bp').value = x.price || ''; } }
+  if (t.id === 'bq' || t.id === 'bp' || t.id === 'bi') $('#btot').textContent = 'جمع: ' + money((parseFloat($('#bq').value) || 0) * (parseFloat($('#bp').value) || 0)) + ' تومان';
+  if (t.dataset.bcat !== undefined) { const o = B.cats[+t.dataset.bcat]; B.cats[+t.dataset.bcat] = t.value; B.items.forEach(x => { if (x.cat === o) x.cat = t.value; }); B.log.forEach(x => { if (x.cat === o) x.cat = t.value; }); save(); }
+  if (t.dataset.bf) { const x = B.items[+t.dataset.i]; x[t.dataset.bf] = t.dataset.bf === 'price' ? Math.max(0, +t.value || 0) : t.value; save(); }
+});
+
+// ===================== گزارش فروش کامل (سیستم‌ها و سفارش‌ها) =====================
+const rp = { rg: 'today', from: today(), to: today(), pg: 0 };
+function barsHtml(a) { const mx = Math.max(1, ...a.map(x => x[1])); return `<div class="bars2">${a.map(([k, v], i) => `<div class="bc" title="${esc(k)}: ${money(v)}"><i style="height:${v / mx * 100}%"></i><small>${a.length <= 14 || i % 3 === 0 ? esc(k) : ''}</small></div>`).join('')}</div>`; }
+function renderReports() {
+  const [a, b, pa, pb] = range(rp.rg, rp.from, rp.to), L = S.log.filter(l => l.d >= a && l.d <= b), P = S.log.filter(l => l.d >= pa && l.d <= pb), sm = (x, f) => x.reduce((q, l) => q + f(l), 0);
+  const rev = sm(L, l => l.amount), prv = sm(P, l => l.amount), hrs = sm(L, l => l.ms) / 36e5, phr = sm(P, l => l.ms) / 36e5, ia = sm(L, l => Math.min(l.ia || 0, l.amount)), pia = sm(P, l => Math.min(l.ia || 0, l.amount));
+  const spend = S.buy.log.filter(l => l.d >= a && l.d <= b).reduce((q, l) => q + l.total, 0), net = rev - spend, T = {}, TP = {}, IT = {};
+  L.forEach(l => { const o = T[l.name] || (T[l.name] = { n: l.name, g: 0, ms: 0, rev: 0 }); o.g++; o.ms += l.ms; o.rev += l.amount; (l.items || []).forEach(x => { const q = IT[x.n] || (IT[x.n] = { n: x.n, q: 0, tot: 0 }); q.q += x.q; q.tot += x.p * x.q; }); }); P.forEach(l => { TP[l.name] = (TP[l.name] || 0) + l.amount; });
+  const days = Math.round((new Date(b) - new Date(a)) / 864e5) + 1, bk = {}, H = Array(24).fill(0); L.forEach(l => { const j = jd2(l.d), key = days > 62 ? j[0] * 100 + j[1] : l.d; bk[key] = (bk[key] || 0) + l.amount; H[new Date(l.t).getHours()] += l.amount; });
+  const tr = Object.keys(bk).sort().map(k => [days > 62 ? MON[(k % 100) - 1] : String(fa(jd2(k)[2])), bk[k]]), per = 15, pg = Math.min(rp.pg, Math.max(0, Math.ceil(L.length / per) - 1)), rows = [...L].sort((x, y) => y.t - x.t).slice(pg * per, pg * per + per);
+  rEl.innerHTML = `<div class="bwrap"><div class="box"><div class="row">${RG.map(([k, n]) => `<button class="btn ${rp.rg === k ? 'p' : ''}" data-rr="${k}">${n}</button>`).join('')}</div>${rp.rg === 'custom' ? `<div class="row"><label>از${dIn('rf', rp.from)}</label><label>تا${dIn('rt', rp.to)}</label><button class="btn p" id="rapply">نمایش</button></div>` : ''}<p class="mut">بازه: ${jtxt(a)} تا ${jtxt(b)} · مقایسه با ${jtxt(pa)} تا ${jtxt(pb)}</p></div>
+  <div class="stats"><div class="stat">درآمد کل<b>${money(rev)} تومان</b>${chg(rev, prv)}</div><div class="stat">تعداد بازی<b>${fa(L.length)}</b>${chg(L.length, P.length)}</div><div class="stat">ساعت کارکرد سیستم‌ها<b>${fnum(hrs)} ساعت</b>${chg(hrs, phr)}</div><div class="stat">میانگین هر بازی<b>${money(L.length ? rev / L.length : 0)} تومان</b></div><div class="stat">درآمد سفارش‌ها<b>${money(ia)} تومان</b>${chg(ia, pia)}</div></div>
+  ${tr.length ? `<div class="box"><h2>روند درآمد</h2>${barsHtml(tr)}</div><div class="box"><h2>ساعت‌های شلوغی (درآمد به تفکیک ساعت)</h2>${barsHtml(H.map((v, h) => [String(h), v]))}</div>` : ''}
+  <div class="box"><h2>به تفکیک سیستم</h2>${L.length ? `<div class="tw"><table class="bt"><tr><th>سیستم</th><th>تعداد بازی</th><th>ساعت</th><th>درآمد</th><th>تغییر</th></tr>${Object.values(T).sort((x, y) => y.rev - x.rev).map(o => `<tr><td>${esc(o.n)}</td><td>${fa(o.g)}</td><td>${fnum(o.ms / 36e5)}</td><td><b>${money(o.rev)}</b></td><td>${chg(o.rev, TP[o.n] || 0)}</td></tr>`).join('')}</table></div>` : '<p class="mut">در این بازه بازی ثبت نشده است.</p>'}</div>
+  ${Object.keys(IT).length ? `<div class="box"><h2>سفارش‌های فروخته‌شده</h2><div class="tw"><table class="bt"><tr><th>آیتم</th><th>تعداد</th><th>مبلغ</th></tr>${Object.values(IT).sort((x, y) => y.tot - x.tot).map(o => `<tr><td>${esc(o.n)}</td><td>${fa(o.q)}</td><td><b>${money(o.tot)}</b></td></tr>`).join('')}</table></div></div>` : ''}
+  <div class="box"><h2>جزئیات بازی‌ها (${fa(L.length)})</h2>${rows.length ? `<div class="tw"><table class="bt"><tr><th>تاریخ</th><th>ساعت</th><th>سیستم</th><th>مدت</th><th>سفارش‌ها</th><th>مبلغ</th></tr>${rows.map(l => `<tr><td>${jtxt(l.d)}</td><td>${new Date(l.t).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(l.name)}${l.c ? ' · ' + esc(l.c) : ''}</td><td>${hms(l.ms)}</td><td>${esc(itemsText(l.items || []))}</td><td><b>${money(l.amount)}</b></td></tr>`).join('')}</table></div>${pagerHtml(pg, L.length, per, 'rpg')}<div class="row"><button class="btn" id="rcsv">⬇ دانلود CSV این بازه</button></div>` : '<p class="mut">—</p>'}</div></div>`;
+  rp.cur = L;
+}
+rEl.addEventListener('click', e => {
+  const t = e.target; if (t.dataset.rr) { rp.rg = t.dataset.rr; rp.pg = 0; return renderReports(); }
+  if (t.id === 'rapply') { rp.from = rdD('rf'); rp.to = rdD('rt'); rp.pg = 0; return renderReports(); } if (t.dataset.rpg) { rp.pg = +t.dataset.rpg; return renderReports(); }
+  if (t.id === 'rcsv') { const rows = [['تاریخ شمسی', 'تاریخ میلادی', 'ساعت', 'سیستم', 'مشتری', 'مدت (دقیقه)', 'سفارش‌ها', 'مبلغ سفارش‌ها', 'مبلغ کل'], ...rp.cur.map(l => [jtxt(l.d), l.d, new Date(l.t).toLocaleTimeString('fa-IR'), l.name, l.c || '', Math.round(l.ms / 6e4), itemsText(l.items || []), l.ia || 0, l.amount])]; const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + rows.map(x => x.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\n')], { type: 'text/csv' })); a.download = 'sales-' + today() + '.csv'; a.click(); }
+});
+// ===================== مسیریابی بین دو صفحه =====================
+// ===================== کافه: میزها، منو، سفارش‌ها و گزارش روزانه =====================
+const DEFMENU = [['چای', 40000, 'نوشیدنی گرم'], ['قهوه ترک', 70000, 'نوشیدنی گرم'], ['اسپرسو', 65000, 'نوشیدنی گرم'], ['کاپوچینو', 90000, 'نوشیدنی گرم'], ['لاته', 95000, 'نوشیدنی گرم'], ['نسکافه', 70000, 'نوشیدنی گرم'], ['دمنوش', 60000, 'نوشیدنی گرم'], ['نوشابه', 40000, 'نوشیدنی سرد'], ['آب معدنی', 20000, 'نوشیدنی سرد'], ['کیک', 80000, 'خوراکی']];
+const cfv = { tab: 'tables', d: '' }, cfTot = a => a.reduce((x, i) => x + i.p * i.q, 0), cfEl = $('#cafe'), cfd = $('#cdlg');
+const cfNum = v => parseFloat(String(v).replace(/[۰-۹]/g, x => '۰۱۲۳۴۵۶۷۸۹'.indexOf(x)).replace(/٫/g, '.').replace(/[٬,\s]/g, '')) || 0;
+function cfix() { const c = S.cafe = S.cafe || {}; c.n = c.n || 4; c.menu = c.menu || DEFMENU.map(([name, price, cat]) => ({ name, price, cat })); c.tabs = c.tabs || []; while (c.tabs.length < c.n) c.tabs.push({ name: 'سیستم کافه ' + fa(c.tabs.length + 1), items: [] }); }
+function renderCafe() {
+  cfix(); cfEl.innerHTML = `<div class="tabs">${[['tables', '☕ سیستم‌های کافه'], ['menu', '📋 منو و تنظیمات کافه'], ['day', '🗓 گزارش روزانه']].map(([k, n]) => `<button class="btn ${cfv.tab === k ? 'p' : ''}" data-ct="${k}">${n}</button>`).join('')}</div><div class="bwrap" id="cbody"></div>`;
+  ({ tables: cfTables, menu: cfMenu, day: cfDay })[cfv.tab]();
+}
+function cfTables() {
+  const c = S.cafe;
+  $('#cbody').innerHTML = `<div class="grid" style="padding:0">${c.tabs.slice(0, c.n).map((t, i) => { const on = t.items.length; return `<div class="card ${on ? 'run' : ''}"><div class="hd"><h2>${esc(t.name)}</h2><span class="chip">${on ? 'سفارش باز' : 'خالی'}</span></div><div class="ilines" ${on ? '' : 'hidden'}><span>${esc(itemsText(t.items))}</span><b>جمع: ${money(cfTot(t.items))} تومان</b></div><button class="btn p" data-co="${i}">${on ? '✎ مدیریت سفارش' : '＋ ثبت سفارش'}</button></div>`; }).join('')}</div>`;
+}
+function cfOrder(i) {
+  const c = S.cafe, t = c.tabs[i], dv = $('#cdisc') ? $('#cdisc').value : '', cats = [...new Set(c.menu.map(m => m.cat || 'سایر'))]; cfd.dataset.i = i;
+  cfd.innerHTML = `<h3>سفارش ${esc(t.name)}</h3>${cats.map(k => `<div class="mut">${esc(k)}</div><div class="igrid">${c.menu.map((m, j) => (m.cat || 'سایر') === k ? `<button class="btn" data-ca="${j}"><b>${esc(m.name)}</b><br><small>${money(m.price)}</small></button>` : '').join('')}</div>`).join('')}
+  <div>${t.items.map((x, j) => `<div class="olr"><span>${esc(x.n)}</span><span class="qty2"><button class="step" data-cs="${j}" aria-label="کم">−</button><b>${fa(x.q)}</b><button class="step" data-ci="${j}" aria-label="زیاد">+</button></span><b>${money(x.p * x.q)}</b></div>`).join('') || '<p class="mut">هنوز آیتمی اضافه نشده؛ روی آیتم‌ها بزنید.</p>'}</div>
+  <div class="olt">جمع: <b>${money(cfTot(t.items))} تومان</b></div><label>تخفیف (تومان، اختیاری)<input id="cdisc" inputmode="numeric" value="${esc(dv)}"></label>
+  <div class="row"><button class="btn p" data-cpay="${i}">✓ تسویه و ثبت</button><button class="btn d" data-cclr="${i}">پاک کردن سفارش</button><button class="btn" data-cx>بستن</button></div>`;
+}
+function cfMenu() {
+  const c = S.cafe, B = S.buy;
+  $('#cbody').innerHTML = `<div class="box"><h2>سیستم‌های کافه</h2><div class="row"><label>تعداد سیستم<input data-cn type="number" min="1" max="30" value="${c.n}"></label></div>${c.tabs.slice(0, c.n).map((t, i) => `<div class="row"><input data-ctn="${i}" value="${esc(t.name)}" maxlength="30"></div>`).join('')}</div>
+  <div class="box"><h2>منوی کافه</h2><p class="mut">نام، قیمت (تومان) و دسته را ویرایش کنید.${B ? ' برای کسر خودکار از موجودی انبار، «کالای مصرفی» و «مصرف در هر فروش» را پر کنید.' : ''}</p><div class="tw"><table class="bt"><tr><th>نام</th><th>قیمت</th><th>دسته</th>${B ? '<th>کالای مصرفی</th><th>مصرف</th>' : ''}<th></th></tr>${c.menu.map((m, j) => `<tr><td><input data-mf="name" data-j="${j}" value="${esc(m.name)}"></td><td><input data-mf="price" data-j="${j}" inputmode="numeric" value="${m.price}"></td><td><input data-mf="cat" data-j="${j}" value="${esc(m.cat || '')}"></td>${B ? `<td><select data-mf="sk" data-j="${j}"><option value="">—</option>${B.items.map(x => `<option ${x.name === m.sk ? 'selected' : ''}>${esc(x.name)}</option>`).join('')}</select></td><td><input style="width:80px" data-mf="uq" data-j="${j}" inputmode="decimal" value="${m.uq || ''}" placeholder="۰٫۰۱"></td>` : ''}<td><button class="btn d" data-mdel="${j}">حذف</button></td></tr>`).join('')}</table></div><div class="row"><button class="btn p" id="madd">＋ آیتم جدید</button></div></div>`;
+}
+function cfDay() {
+  const d = cfv.d || today(), L = S.log.filter(l => l.d === d), cf = L.filter(l => l.cafe), bl = L.filter(l => !l.cafe), sm = a => a.reduce((x, l) => x + l.amount, 0), sold = {}, bs = S.buy ? S.buy.log.filter(l => l.d === d).reduce((x, l) => x + l.total, 0) : 0;
+  cf.forEach(l => (l.items || []).forEach(x => { const o = sold[x.n] || (sold[x.n] = { q: 0, v: 0 }); o.q += x.q; o.v += x.p * x.q; }));
+  $('#cbody').innerHTML = `<div class="box"><div class="row"><label>تاریخ<input type="date" data-cdate value="${d}"></label><button class="btn" data-cdt="0">امروز</button><button class="btn" data-cdt="-1">دیروز</button></div></div>
+  <div class="stats"><div class="stat">درآمد گیم‌نت<b>${money(sm(bl))} تومان</b></div><div class="stat">درآمد کافه<b>${money(sm(cf))} تومان</b></div><div class="stat">جمع کل روز<b>${money(sm(L))} تومان</b></div>${S.buy ? `` : ''}<div class="stat">تعداد صورت‌حساب<b>${fa(L.length)}</b></div></div>
+  <div class="box"><h2>فروش آیتم‌های کافه</h2>${Object.keys(sold).length ? `<table class="bt"><tr><th>آیتم</th><th>تعداد</th><th>مبلغ</th></tr>${Object.entries(sold).sort((a, b) => b[1].v - a[1].v).map(([n, o]) => `<tr><td>${esc(n)}</td><td>${fa(o.q)}</td><td><b>${money(o.v)}</b></td></tr>`).join('')}</table>` : '<p class="mut">فروشی از کافه در این روز ثبت نشده است.</p>'}</div>
+  <div class="box"><h2>صورت‌حساب‌های روز</h2>${L.length ? `<div class="tw"><table class="bt">${L.slice().sort((a, b) => b.t - a.t).map(l => `<tr><td>${new Date(l.t).toLocaleTimeString('fa-IR', { hour: '2-digit', minute: '2-digit' })}</td><td>${esc(l.name)}</td><td>${esc(itemsText(l.items || []))}</td><td><b>${money(l.amount)}</b></td></tr>`).join('')}</table></div>` : '<p class="mut">صورت‌حسابی نیست.</p>'}</div>`;
+}
+document.addEventListener('click', e => {
+  const d = e.target.dataset || {}, c = S && S.cafe; if (!c) return; const t = c.tabs[+cfd.dataset.i];
+  if (d.ct) { cfv.tab = d.ct; return renderCafe(); }
+  if (d.co !== undefined) { cfOrder(+d.co); return cfd.showModal(); }
+  if (d.ca !== undefined) { const m = c.menu[+d.ca], f = t.items.find(x => x.n === m.name && x.p === m.price); f ? f.q++ : t.items.push({ n: m.name, p: m.price, q: 1 }); save(); return cfOrder(+cfd.dataset.i); }
+  if (d.ci !== undefined) { t.items[+d.ci].q++; save(); return cfOrder(+cfd.dataset.i); }
+  if (d.cs !== undefined) { if (--t.items[+d.cs].q <= 0) t.items.splice(+d.cs, 1); save(); return cfOrder(+cfd.dataset.i); }
+  if (d.cclr !== undefined) { if (!confirm('سفارش این سیستم پاک شود؟')) return; t.items = []; save(); return cfOrder(+cfd.dataset.i); }
+  if (d.cpay !== undefined) { if (!t.items.length) return; const tot = cfTot(t.items), disc = Math.min(tot, cfNum($('#cdisc').value)); S.log.push({ t: Date.now(), d: today(), name: '☕ ' + t.name, ms: 0, amount: tot - disc, ia: tot - disc, disc, cafe: 1, items: t.items.map(x => ({ ...x })) }); t.items = []; save(); return cfd.close(); }
+  if (e.target === cfd || d.cx !== undefined) return cfd.close();
+  if (d.mdel !== undefined) { if (!confirm('این آیتم از منو حذف شود؟')) return; c.menu.splice(+d.mdel, 1); save(); return cfMenu(); }
+  if (e.target.id === 'madd') { c.menu.push({ name: 'آیتم جدید', price: 0, cat: 'سایر' }); save(); return cfMenu(); }
+  if (d.cdt !== undefined) { cfv.d = new Date(Date.now() + 864e5 * +d.cdt).toLocaleDateString('en-CA'); return cfDay(); }
+});
+document.addEventListener('change', e => {
+  const d = e.target.dataset, c = S && S.cafe; if (!c) return;
+  if (d.cn !== undefined) { c.n = Math.max(1, Math.min(30, Math.round(cfNum(e.target.value)) || 4)); cfix(); save(); return cfMenu(); }
+  if (d.ctn !== undefined) { c.tabs[+d.ctn].name = e.target.value.trim() || c.tabs[+d.ctn].name; save(); }
+  if (d.mf) { c.menu[+d.j][d.mf] = d.mf === 'price' || d.mf === 'uq' ? cfNum(e.target.value) : e.target.value.trim(); save(); }
+  if (d.cdate !== undefined && e.target.value) { cfv.d = e.target.value; cfDay(); }
+});
+cfd.addEventListener('close', () => location.hash === '#cafe' && renderCafe());
+function route() {
+  document.body.dataset.r = location.hash; const cs = location.hash === '#cafeset', on = cs || location.hash === '#cafe'; if (on) cfv.tab = cs ? 'menu' : cfv.tab === 'menu' ? 'tables' : cfv.tab; cfEl.hidden = !on; $('#cbtn').hidden = !!(location.hash && location.hash !== '#home');
+  if (!on) return route0();
+  ['home', 'settings', 'reports', 'buy', 'rep', 'bybtn'].forEach(k => { const x = $('#' + k); if (x) x.hidden = true; });
+  const nv = $('#nav'); nv.textContent = '← بازگشت به سیستم‌ها'; nv.href = '#home'; nv.className = 'btn p'; renderCafe();
+}
+// ===================== موجودی انبار و فهرست خرید (متصل به منوی کافه) =====================
+function stockOf() {
+  const B = S.buy, use = {}; S.log.forEach(l => l.cafe && (l.items || []).forEach(x => { const m = S.cafe.menu.find(k => k.name === x.n); if (m && m.sk && m.uq) use[m.sk] = (use[m.sk] || 0) + x.q * m.uq; }));
+  return B.items.map((it, i) => { const ls = B.log.filter(l => l.name === it.name), bq = ls.reduce((a, l) => a + l.q, 0), bt = ls.reduce((a, l) => a + l.total, 0), ln = ls.slice().sort((a, b) => b.t - a.t)[0], u = use[it.name] || 0; return { i, it, bq, u, left: bq - u + (it.adj || 0), avg: bq ? bt / bq : 0, last: ln ? (ln.total / (ln.q || 1)) : 0 }; });
+}
+const needOf = r => Math.max(r.it.min * 2 - r.left, r.it.min), lowOf = () => stockOf().filter(r => r.it.min > 0 && r.left <= r.it.min);
+function buyStk() {
+  cfix(); const R = stockOf(), low = lowOf(), cost = low.reduce((a, r) => a + needOf(r) * r.last, 0), val = R.reduce((a, r) => a + Math.max(0, r.left) * r.avg, 0),
+    MG = S.cafe.menu.filter(m => m.sk && m.uq).map(m => { const r = R.find(x => x.it.name === m.sk), c = m.uq * (r ? r.last || r.avg : 0); return { m, c, g: m.price - c }; });
+  $('#bbody').innerHTML = `<div class="stats"><div class="stat">کالاهای رو به اتمام<b style="color:${low.length ? 'var(--rd)' : '#4ade80'}">${fa(low.length)}</b></div><div class="stat">ارزش تقریبی موجودی<b>${money(val)} تومان</b></div></div>
+  <div class="box"><h2>موجودی کالاها</h2><p class="mut">موجودی = جمع خریدهای ثبت‌شده − مصرف فروش‌های کافه (طبق «مصرف» هر آیتم در منوی کافه) ± اصلاح با شمارش واقعی. برای هشدار، حداقل موجودی را بنویسید.</p><div class="tw"><table class="bt"><tr><th>کالا</th><th>خرید</th><th>مصرف</th><th>موجودی</th><th>حداقل</th><th>شمارش واقعی</th><th>آخرین قیمت</th></tr>${R.map(r => `<tr><td>${esc(r.it.name)}</td><td>${fnum(r.bq)}</td><td>${fnum(r.u)}</td><td><b style="color:${r.it.min > 0 && r.left <= r.it.min ? 'var(--rd)' : 'inherit'}">${fnum(r.left)} ${esc(r.it.unit)}</b></td><td><input style="width:70px" data-smin="${r.i}" inputmode="decimal" value="${r.it.min || ''}"></td><td><input style="width:70px" data-scnt="${r.i}" inputmode="decimal" placeholder="—"></td><td>${money(r.last)}</td></tr>`).join('')}</table></div></div>
+  <div class="box"><h2>🛒 فهرست خرید پیشنهادی</h2>${low.length ? `<table class="bt">${low.map(r => `<tr><td>${esc(r.it.name)}</td><td>${fnum(needOf(r))} ${esc(r.it.unit)}</td><td>${money(needOf(r) * r.last)}</td></tr>`).join('')}</table><div class="row"><button class="btn p" data-scopy>⧉ کپی فهرست</button></div>` : '<p class="mut">همهٔ کالاهای دارای حداقل، بالاتر از حد هشدار هستند.</p>'}</div>
+  <div class="box"><h2>سود ناخالص آیتم‌های منو</h2>${MG.length ? `<table class="bt"><tr><th>آیتم</th><th>فروش</th><th>هزینهٔ مواد</th><th>سود</th></tr>${MG.map(x => `<tr><td>${esc(x.m.name)}</td><td>${money(x.m.price)}</td><td>${money(x.c)}</td><td><b>${money(x.g)}</b> · ${fa(Math.round(x.g / (x.m.price || 1) * 100))}٪</td></tr>`).join('')}</table>` : '<p class="mut">در «منو و تنظیمات کافه»، برای هر آیتم کالای مصرفی و مقدار مصرف را بدهید تا سود هر آیتم اینجا بیاید.</p>'}</div>`;
+}
+document.addEventListener('change', e => {
+  const d = e.target.dataset, B = S && S.buy; if (!B) return;
+  if (d.smin !== undefined) { B.items[+d.smin].min = cfNum(e.target.value); save(); buyStk(); }
+  if (d.scnt !== undefined && e.target.value.trim()) { const r = stockOf()[+d.scnt]; B.items[+d.scnt].adj = (r.it.adj || 0) + cfNum(e.target.value) - r.left; save(); buyStk(); }
+});
+document.addEventListener('click', e => { if (e.target.dataset.scopy === undefined) return; const tx = '🛒 فهرست خرید\n' + lowOf().map(r => `- ${r.it.name}: ${fnum(needOf(r))} ${r.it.unit}`).join('\n'); navigator.clipboard && navigator.clipboard.writeText(tx).then(() => { e.target.textContent = '✓ کپی شد'; }); });
+function route0() {
+  const v = ({ '#settings': 'settings', '#reports': 'reports', '#buy': 'buy' })[location.hash] || 'home';
+  $('#home').hidden = v !== 'home'; sEl.hidden = v !== 'settings'; rEl.hidden = v !== 'reports'; $('#rep').hidden = v !== 'home'; $('#buy').hidden = v !== 'buy'; $('#bybtn').hidden = v !== 'home';
+  const nv = $('#nav'); nv.textContent = v === 'home' ? '⚙ تنظیمات' : '← بازگشت به سیستم‌ها'; nv.href = v === 'home' ? '#settings' : '#home'; nv.className = v === 'home' ? 'btn' : 'btn p';
+  if (v === 'settings') renderSettings(); else if (v === 'reports') renderReports(); else if (v === 'buy') renderBuy(); else renderGrid();
+}
+addEventListener('hashchange', route); addEventListener('storage', e => e.key === 'ui_theme' && applyCfg());
+$('#fs').onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
+boot().then(() => { applyCfg(); route(); requestAnimationFrame(frame); if (backupDue()) showBn('بیش از یک ماه از آخرین پشتیبان گذشته است. پیشنهاد می‌شود یک نسخه پشتیبان بگیرید.'); });
+</script>
+</body>
+</html>
